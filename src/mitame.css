@@ -821,21 +821,41 @@ input[type="range"].slider::-webkit-slider-thumb:hover{
 
 
 /* #region milano */
+
+/* 
+今回の基調: #ea724e, 
+*/
 #milano.space{
     content: "玄関口・SNS";
+    background: #fffaef;
+    accent-color: #ea724a;
+    &::selection {
+        background: #bb6a51;
+        color: #fffcf4;
+    }
 }
 #milano .links{
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    align-items: center;
+    align-items: flex-end;
     gap: 0;
-    width: 100%;
+    width: 80%;
     height: fit-content;
+    padding: 10px 0;
+    border: 2px solid #ea724a;
+    position: absolute;
+     top: 50px;
+     left: 50%;
+    transform: translateX(-50%);
+    overflow-y: scroll;
+    box-sizing: border-box;
+    z-index: 3;
+
     & .item{
         display: block;
-        width: 60%;
-        padding: 5px 10px;
+        width: 100%;
+        padding: 5px 0 5px 20px;
         border: 1px dashed #00000000;
         border-left: none;
         border-right: none;
@@ -852,6 +872,17 @@ input[type="range"].slider::-webkit-slider-thumb:hover{
             height: 100%;
         }
     }
+}
+@keyframes fuwa-border {
+  0% {
+    border-radius: 60% 40% 55% 45% / 45% 60% 40% 55%;
+  }
+  50% {
+    border-radius: 42% 58% 40% 60% / 58% 42% 60% 40%;
+  }
+  100% {
+    border-radius: 52% 48% 62% 38% / 40% 52% 48% 60%;
+  }
 }
 
 

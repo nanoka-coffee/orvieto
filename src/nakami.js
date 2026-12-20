@@ -25,8 +25,12 @@ mainF.load = () => {
         if(!div) continue;
 
         div.style.zIndex = spa.rank;
-        div.style.background = spa.back;
+        Style[spa.name] = {
+            back: spa.back ?? Style.ki["back"],
+            bor:  spa.bor  ?? Style.ki["bor"]
+        }
     }
+    Style.tekiou();
 }
 
 //#region movlis
@@ -52,7 +56,7 @@ document.addEventListener('keyup',e => {
     mainC.mvlsi = 0;
 })
 //#endregion
-
+// #endregion
 
 // #region Milano
 let milD = document.getElementById('milano');
@@ -61,7 +65,9 @@ let milC = {
 }
 let milF = {};
 
-milF.load = () => {
+milC.linD = 
+milC.linF = {};
+milC.linF.load = () => {
     for(let li of Links){
         let div = El('div', 'item');
         

@@ -83,6 +83,18 @@ let Style = {
     }
 }
 
+const Spaces = [
+    { name:"milano", rank:2,sho:1 },
+    { name:"rimini", rank:2 },
+    { name:"pisa", rank:2 },
+    { name:"napoli", rank:2, },
+    { name:"venezia", rank:2, },
+
+    { name:"sicilia", rank:1, },
+    { name:"sardegna", rank:1, },
+];
+
+
 const Fonts = [
     {src:'comicsans', type:'ttf'},
     {src:'papyrus', type:'ttf'},
@@ -173,13 +185,6 @@ const Secrates = [
         }
     }
 ]
-
-const Spaces = [
-    { name:"milano", rank:2, back:'#f0f8ff', sho:1 },
-    { name:"pisa", rank:2, back:'#f0f8ff' },
-    { name:"napoli", rank:2, back:'#f0f8ff' },
-];
-
 
 let Links = [
     {
