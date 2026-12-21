@@ -61,12 +61,21 @@ document.addEventListener('keyup',e => {
 // #region Milano
 let milD = document.getElementById('milano');
 let milC = {
-    linkD: milD.querySelector('.links'),
+    Ds:{
+
+    }
 }
 let milF = {};
 
-milC.linD = 
+milC.linD = milD.querySelector('.links');
+ milC.Ds["link"] = milC.linD;
+milC.linC = {
+
+}
 milC.linF = {};
+milC.linF.open = () => {
+    
+}
 milC.linF.load = () => {
     for(let li of Links){
         let div = El('div', 'item');
