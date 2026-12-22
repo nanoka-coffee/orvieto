@@ -190,6 +190,7 @@ let Links = [
     {
         name:'オーバー！',
         href:'https://koppepan-orange.github.io/test-site/',
+        tag:["自社コラボ"],
         desc:'パスワードは ひ み つ だった'
     },
     {
@@ -198,32 +199,39 @@ let Links = [
     },
     {
         name:'france_bread',
-        href:'https://koppepan-orange.github.io/france_bread/'
+        href:'https://koppepan-orange.github.io/france_bread/',
+        tag:[]
     },
     {
         name:'forSchool',
         href:'https://koppepan-orange.github.io/forSchool/',
+        tag:[]
     },
     {
         name:'together',
         href:'https://koppepan-orange.github.io/together/aaaa/',
+        tag:[]
     },
 
     {
         name:'nvacod',
         href:'https://mps.nvacod.top/',
+        tag:[]
     },
     {
         name:'nvacod_edit',
         href:'https://mps.nvacod.top/ftp',
+        tag:[],
         desc:'misc01'
     },
     {
         name:'nvacod_hisa',
         href:'https://mps.nvacod.top/hisa/',
+        tag:[]
     },
     {
         name:'nvacod_italy (here!)',
         href:'https://mps.nvacod.top/italy',
+        tag:[]
     }
 ]

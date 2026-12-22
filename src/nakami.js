@@ -67,16 +67,27 @@ let milC = {
 }
 let milF = {};
 
-milC.linD = milD.querySelector('.links');
- milC.Ds["link"] = milC.linD;
-milC.linC = {
+milC.kuuD = milD.querySelector('.kuumae'); //空前(空港)
+ milC.Ds["kuumae"] = milC.kuuD;
+milC.kuuC = {
+    Ds:{
+        "link": milC.kuuD.querySelector(".link"),
+    },
+    tog: false,
+}
+milC.kuuF = {};
+milC.kuuF.tog = (code = null) => {
+    let pre = milC.kuuC.tog;
+     pre = !pre;
+    if(code != null &&  code) pre = true;
+    if(code != null && !code) pre = false;
 
-}
-milC.linF = {};
-milC.linF.open = () => {
+    if(pre) milC.kuuD.classList.add("on");
+    else milC.kuuD.classList.remove("on");
     
-}
-milC.linF.load = () => {
+    milC.kuuC.tog = pre;
+} //↑美しい関数（主観）
+milC.kuuF.reload = () => {
     for(let li of Links){
         let div = El('div', 'item');
         
@@ -90,7 +101,7 @@ milC.linF.load = () => {
             window.open(li.href, '_blank');
         });
         
-        milC.linkD.appendChild(div);
+        milC.kuukD.appendChild(div);
     }
 }
 // #endregion
