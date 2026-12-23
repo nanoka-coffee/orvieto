@@ -195,43 +195,154 @@ let Links = [
     },
     {
         name:'game-site',
-        href:'https://koppepan-orange.github.io/game-site/'
+        href:'https://koppepan-orange.github.io/game-site/',
+		tag:["自社コラボ"]
     },
     {
         name:'france_bread',
         href:'https://koppepan-orange.github.io/france_bread/',
-        tag:[]
+        tag:["自社コラボ"]
     },
     {
         name:'forSchool',
         href:'https://koppepan-orange.github.io/forSchool/',
-        tag:[]
+        tag:["自社コラボ"]
     },
     {
         name:'together',
         href:'https://koppepan-orange.github.io/together/aaaa/',
-        tag:[]
+        tag:["自社コラボ"]
     },
 
     {
         name:'nvacod',
         href:'https://mps.nvacod.top/',
-        tag:[]
-    },
-    {
-        name:'nvacod_edit',
-        href:'https://mps.nvacod.top/ftp',
-        tag:[],
-        desc:'misc01'
+        tag:["他社界隈"]
     },
     {
         name:'nvacod_hisa',
         href:'https://mps.nvacod.top/hisa/',
-        tag:[]
+        tag:["他社界隈"]
     },
-    {
-        name:'nvacod_italy (here!)',
-        href:'https://mps.nvacod.top/italy',
-        tag:[]
-    }
+	
+	{
+		name:"writebox",
+		href:"aaaaa",
+		tag:["道具の類"]
+	},
+	{
+		name:"メモweb",
+		href:"https://memo.onl.jp/?Koppepan23",
+		tag:["道具の類"]
+	},
+	{
+		name:"書類web",
+		href:"https://file.onl.jp/?Koppepan23",
+		tag:["道具の類"]
+	},
+	{
+		name:"音声抽出",
+		href:"https://online-audio-converter.com/ja/",
+		tag:["道具の類"],
+		desc:"左上からその他にもアクセス"
+	},
+	{
+		name:"動画圧縮",
+		href:"https://openreplay.com/ja/tools/video-compressor/",
+		tag:["道具の類"],
+		desc:"下の方に画像圧縮等も有り"
+	},
+	{
+		name:"色して",
+		href:"https://www.color-site.com",
+		tag:["道具の類"]
+	},
+    
+	{
+		name:"あすとらつーる",
+		href:"https://aspa.qwqb.net/",
+		tag:["wiki"]
+	},
+	{
+		name:"てっらりあ",
+		href:"https://terraria.wiki.gg/wiki/Terraria_Wiki/ja",
+		tag:["wiki"]
+	},
+	{
+		name:"あーくないつ",
+		href:"https://arknights.wikiru.jp",
+		tag:["wiki"]
+	},
+	{
+		name:"ぶるーあーかいぶ！",
+		href:"https://bluearchive.wikiru.jp",
+		tag:["wiki"]
+	},
+	{
+		name:"5つめの人格",
+		href:"https://wikiwiki.jp/identity5ch/",
+		tag:["wiki"]
+	},
+	
+	{
+		name:"dotpict",
+		href:"https://dotpict.net",
+		tag:["創作活動"]
+	},
+	{
+		name:"pixnote",
+		href:"https://pixnote.net/apps/editor2/?lh=ja",
+		tag:["創作活動"]
+	},
+	{
+		name:"pixilart",
+		href:"https://www.pixilart.com/koppepanorange",
+		tag:["創作活動"]
+	},
+	{
+		name:"scratch.mit.edu",
+		href:"https://scratch.mit.edu/users/koppepan_orange/",
+		tag:["創作活動"]
+	},
+	{
+		name:"flat.io",
+		href:"https://flat.io/library/allScores",
+		tag:["創作活動"]
+	},
+	{
+		name:"musescore",
+		href:"https://musescore.com/user/41107809",
+		tag:["創作活動"]
+	},
+	
+	{
+		name:"Gemini",
+		href:"https://gemini.google.com/app",
+		tag:["愛ないアイ"]
+	},
+	{
+		name:"トジピッティ",
+		href:"https://chatgpt.com",
+		tag:["愛ないアイ"]
+	},
+	{
+		name:"aaaaa",
+		href:"aaaaa",
+		tag:["愛ないアイ"]
+	},
+	{
+		name:"aaaaa",
+		href:"aaaaa",
+		tag:["愛ないアイ"]
+	},
+	{
+		name:"aaaaa",
+		href:"aaaaa",
+		tag:["愛ないアイ"]
+	},
+	{
+		name:"aaaaa",
+		href:"aaaaa",
+		tag:["愛ないアイ"]
+	},
 ]
