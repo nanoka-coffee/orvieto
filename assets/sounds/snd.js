@@ -1,10 +1,10 @@
 // sand.js :: keygen式の効果音とBGM。WebAudio合成のみ、音声ファイルなし。
 // 使い方:
-//     sandC.seF("ok");                効果音を鳴らす（名前は下の seC 参照）
-//     sandC.bgmF("key");            BGM開始/切替（"key" / "goth" / "lite"）
-//     sandC.stopF();                    BGM停止
-//     sandC.volF(0.5);                音量 0〜1
-//     sandC.muteF();                    ミュート切替（戻り値はミュート中かどうか）
+//     sandF.se("ok");                効果音を鳴らす（名前は下の sandC.Ses 参照）
+//     sandF.bgm("key");            BGM開始/切替（"key" / "goth" / "lite"）
+//     sandF.stop();                    BGM停止
+//     sandF.vol(0.5);                音量 0〜1
+//     sandF.mute();                    ミュート切替（戻り値はミュート中かどうか）
 // AudioContextは初回呼び出し時に作るので、クリック等の操作の中で呼ぶこと。
 
 let sandC = {
@@ -19,7 +19,7 @@ let sandC = {
     step:0,
 }
 let sandF = {};
-sandF.ctxF = () => {
+sandF.ctx = () => {
     if(sandC.ctx == null){
         let AC = window.AudioContext;
         if(AC == null) AC = window.webkitAudioContext;
@@ -50,17 +50,17 @@ sandF.ctxF = () => {
     return sandC.ctx;
 }
 
-sandF.noteF = (midi) => {
+sandF.note = (midi) => {
     return 440 * Math.pow(2,(midi - 69) / 12);
 }
 
-sandF.toneF = (midi,at,len,type,vol,slide,dest) => {
-    let ctx = sandC.ctxF();
+sandF.tone = (midi,at,len,type,vol,slide,dest) => {
+    let ctx = sandF.ctx();
     let osc = ctx.createOscillator();
     let gain = ctx.createGain();
     osc.type = type;
-    osc.frequency.setValueAtTime(sandC.noteF(midi),at);
-    if(slide != 0) osc.frequency.exponentialRampToValueAtTime(sandC.noteF(midi + slide),at + len);
+    osc.frequency.setValueAtTime(sandF.note(midi),at);
+    if(slide != 0) osc.frequency.exponentialRampToValueAtTime(sandF.note(midi + slide),at + len);
     gain.gain.setValueAtTime(vol,at);
     gain.gain.exponentialRampToValueAtTime(0.001,at + len);
     osc.connect(gain);
@@ -69,8 +69,8 @@ sandF.toneF = (midi,at,len,type,vol,slide,dest) => {
     osc.stop(at + len + 0.02);
 }
 
-sandF.noiseF = (at,len,vol,hi,dest) => {
-    let ctx = sandC.ctxF();
+sandF.noise = (at,len,vol,hi,dest) => {
+    let ctx = sandF.ctx();
     let buf = ctx.createBuffer(1,Math.floor(ctx.sampleRate * len),ctx.sampleRate);
     let dat = buf.getChannelData(0);
     for(let i = 0;i < dat.length;i++) dat[i] = Math.random() * 2 - 1;
@@ -88,8 +88,8 @@ sandF.noiseF = (at,len,vol,hi,dest) => {
     src.start(at);
 }
 
-sandF.kickF = (at,vol) => {
-    let ctx = sandC.ctxF();
+sandF.kick = (at,vol) => {
+    let ctx = sandF.ctx();
     let osc = ctx.createOscillator();
     let gain = ctx.createGain();
     osc.type = "sine";
@@ -104,85 +104,85 @@ sandF.kickF = (at,vol) => {
 }
 
 // オルガン風。矩形波に倍音を重ねて長く伸ばす
-sandF.orgF = (midi,at,len,vol) => {
-    sandC.toneF(midi,at,len,"square",vol,0,sandC.bgmG);
-    sandC.toneF(midi + 12,at,len,"triangle",vol * 0.6,0,sandC.bgmG);
-    sandC.toneF(midi + 19,at,len,"triangle",vol * 0.3,0,sandC.bgmG);
+sandF.org = (midi,at,len,vol) => {
+    sandF.tone(midi,at,len,"square",vol,0,sandC.bgmG);
+    sandF.tone(midi + 12,at,len,"triangle",vol * 0.6,0,sandC.bgmG);
+    sandF.tone(midi + 19,at,len,"triangle",vol * 0.3,0,sandC.bgmG);
 }
 
 // 鐘風。非整数倍音を重ねる
-sandF.bellF = (midi,at,vol) => {
-    sandC.toneF(midi,at,1.6,"triangle",vol,0,sandC.bgmG);
-    sandC.toneF(midi + 12.02,at,1.1,"sine",vol * 0.5,0,sandC.bgmG);
-    sandC.toneF(midi + 19.1,at,0.7,"sine",vol * 0.3,0,sandC.bgmG);
-    sandC.toneF(midi + 24.2,at,0.4,"sine",vol * 0.18,0,sandC.bgmG);
+sandF.bell = (midi,at,vol) => {
+    sandF.tone(midi,at,1.6,"triangle",vol,0,sandC.bgmG);
+    sandF.tone(midi + 12.02,at,1.1,"sine",vol * 0.5,0,sandC.bgmG);
+    sandF.tone(midi + 19.1,at,0.7,"sine",vol * 0.3,0,sandC.bgmG);
+    sandF.tone(midi + 24.2,at,0.4,"sine",vol * 0.18,0,sandC.bgmG);
 };
 
-sandF.arpF = (notes,step,len,type,vol) => {
-    let ctx = sandC.ctxF();
+sandF.arp = (notes,step,len,type,vol) => {
+    let ctx = sandF.ctx();
     let at = ctx.currentTime + 0.01;
-    for(let i = 0;i < notes.length;i++) sandC.toneF(notes[i],at + i * step,len,type,vol,0,sandC.seG);
+    for(let i = 0;i < notes.length;i++) sandF.tone(notes[i],at + i * step,len,type,vol,0,sandC.seG);
 }
 
 sandC.Ses = {
-    hover:() => { sandC.arpF([86,93],0.03,0.07,"square",0.06); },
+    hover:() => { sandF.arp([86,93],0.03,0.07,"square",0.06); },
     click:() => {
-        sandC.arpF([74,81,86],0.025,0.08,"square",0.1);
-        sandC.noiseF(sandC.ctxF().currentTime,0.03,0.05,6000,sandC.seG);
+        sandF.arp([74,81,86],0.025,0.08,"square",0.1);
+        sandF.noise(sandF.ctx().currentTime,0.03,0.05,6000,sandC.seG);
     },
-    select:() => { sandC.arpF([81,86],0.035,0.1,"square",0.09); },
-    back:() => { sandC.arpF([86,81,74],0.03,0.09,"square",0.08); },
-    open:() => { sandC.arpF([69,74,81],0.04,0.14,"triangle",0.12); },
-    close:() => { sandC.arpF([81,74,69],0.04,0.12,"triangle",0.1); },
-    ok:() => { sandC.arpF([74,77,81,86,89],0.045,0.16,"square",0.11); },
+    select:() => { sandF.arp([81,86],0.035,0.1,"square",0.09); },
+    back:() => { sandF.arp([86,81,74],0.03,0.09,"square",0.08); },
+    open:() => { sandF.arp([69,74,81],0.04,0.14,"triangle",0.12); },
+    close:() => { sandF.arp([81,74,69],0.04,0.12,"triangle",0.1); },
+    ok:() => { sandF.arp([74,77,81,86,89],0.045,0.16,"square",0.11); },
     ng:() => {
-        let at = sandC.ctxF().currentTime;
-        sandC.toneF(50,at,0.22,"sawtooth",0.12,-4,sandC.seG);
-        sandC.toneF(49,at + 0.02,0.22,"sawtooth",0.08,-4,sandC.seG);
+        let at = sandF.ctx().currentTime;
+        sandF.tone(50,at,0.22,"sawtooth",0.12,-4,sandC.seG);
+        sandF.tone(49,at + 0.02,0.22,"sawtooth",0.08,-4,sandC.seG);
     },
     error:() => {
-        let at = sandC.ctxF().currentTime;
+        let at = sandF.ctx().currentTime;
         for(let i = 0;i < 3;i++){
-            sandC.toneF(46,at + i * 0.13,0.11,"sawtooth",0.13,0,sandC.seG);
-            sandC.toneF(47,at + i * 0.13,0.11,"square",0.06,0,sandC.seG);
+            sandF.tone(46,at + i * 0.13,0.11,"sawtooth",0.13,0,sandC.seG);
+            sandF.tone(47,at + i * 0.13,0.11,"square",0.06,0,sandC.seG);
         }
     },
-    coin:() => { sandC.arpF([95,98,102],0.04,0.2,"square",0.1); },
-    save:() => { sandC.arpF([74,81,86,93],0.07,0.3,"triangle",0.12); },
+    coin:() => { sandF.arp([95,98,102],0.04,0.2,"square",0.1); },
+    save:() => { sandF.arp([74,81,86,93],0.07,0.3,"triangle",0.12); },
     type:() => {
-        let at = sandC.ctxF().currentTime;
-        sandC.noiseF(at,0.025,0.07,5000,sandC.seG);
-        sandC.toneF(88 + Math.floor(Math.random() * 5),at,0.04,"square",0.04,0,sandC.seG);
+        let at = sandF.ctx().currentTime;
+        sandF.noise(at,0.025,0.07,5000,sandC.seG);
+        sandF.tone(88 + Math.floor(Math.random() * 5),at,0.04,"square",0.04,0,sandC.seG);
     },
     jump:() => {
-        let at = sandC.ctxF().currentTime;
-        sandC.toneF(69,at,0.18,"square",0.08,12,sandC.seG);
+        let at = sandF.ctx().currentTime;
+        sandF.tone(69,at,0.18,"square",0.08,12,sandC.seG);
     },
     hit:() => {
-        let at = sandC.ctxF().currentTime;
-        sandC.noiseF(at,0.12,0.14,1200,sandC.seG);
-        sandC.toneF(55,at,0.16,"sawtooth",0.13,-12,sandC.seG);
+        let at = sandF.ctx().currentTime;
+        sandF.noise(at,0.12,0.14,1200,sandC.seG);
+        sandF.tone(55,at,0.16,"sawtooth",0.13,-12,sandC.seG);
     },
     warp:() => {
-        let at = sandC.ctxF().currentTime;
-        sandC.toneF(62,at,0.35,"sawtooth",0.08,24,sandC.seG);
-        sandC.noiseF(at,0.3,0.04,2000,sandC.seG);
+        let at = sandF.ctx().currentTime;
+        sandF.tone(62,at,0.35,"sawtooth",0.08,24,sandC.seG);
+        sandF.noise(at,0.3,0.04,2000,sandC.seG);
     },
     levelup:() => {
-        sandC.arpF([74,77,81,86,89,93,98],0.06,0.28,"square",0.1);
-        sandC.arpF([62,69,74],0.12,0.4,"triangle",0.1);
+        sandF.arp([74,77,81,86,89,93,98],0.06,0.28,"square",0.1);
+        sandF.arp([62,69,74],0.12,0.4,"triangle",0.1);
     },
     clear:() => {
-        sandC.arpF([74,77,81,86],0.09,0.35,"square",0.1);
-        sandC.arpF([86,89,93,98],0.09,0.5,"triangle",0.1);
+        sandF.arp([74,77,81,86],0.09,0.35,"square",0.1);
+        sandF.arp([86,89,93,98],0.09,0.5,"triangle",0.1);
     },
     boot:() => {
-        sandC.arpF([62,69,74,77,81,86,93],0.06,0.3,"triangle",0.14);
-        sandC.arpF([74,81,86],0.06,0.3,"square",0.05);
+        sandF.arp([62,69,74,77,81,86,93],0.06,0.3,"triangle",0.14);
+        sandF.arp([74,81,86],0.06,0.3,"square",0.05);
     }
 }
 
-sandF.seF = (name) => {
+sandF.se = (name) => {
     let fn = sandC.Ses[name];
     if(fn == null) return false;
     fn();
@@ -220,12 +220,12 @@ sandC.Bgms = {
     }
 }
 
-sandF.bgmF = (name) => {
+sandF.bgm = (name) => {
     let def = sandC.Bgms[name];
     if(def == null) return false;
     if(sandC.bgmName == name) return true;
-    sandC.stopF();
-    sandC.ctxF();
+    sandF.stop();
+    sandF.ctx();
     sandC.bgmName = name;
     sandC.step = 0;
     sandC.loopId = setInterval(() => {
@@ -234,28 +234,28 @@ sandF.bgmF = (name) => {
         let pos = sandC.step % 16;
         let chord = def.chords[bar];
         if(def.org && pos == 0){
-            for(let i = 0;i < chord.length;i++) sandC.orgF(chord[i],at,def.ms * 16 / 1000,0.045);
+            for(let i = 0;i < chord.length;i++) sandF.org(chord[i],at,def.ms * 16 / 1000,0.045);
         }
-        if(def.bell && pos == 0 && bar % 2 == 0) sandC.bellF(chord[0] + 12,at,0.09);
+        if(def.bell && pos == 0 && bar % 2 == 0) sandF.bell(chord[0] + 12,at,0.09);
         if(pos % def.arpEvery == 0){
             let idx = Math.floor(pos / def.arpEvery) % chord.length;
-            sandC.toneF(chord[idx] + def.arpUp,at,def.arpLen,def.arpType,def.arpVol,0,sandC.bgmG);
+            sandF.tone(chord[idx] + def.arpUp,at,def.arpLen,def.arpType,def.arpVol,0,sandC.bgmG);
         }
-        if(pos % 4 == 0) sandC.toneF(def.roots[bar],at,0.18,def.bassType,def.bassVol,0,sandC.bgmG);
-        if(def.hatVol > 0 && pos % 4 == 2) sandC.noiseF(at,0.04,def.hatVol,7000,sandC.bgmG);
-        if(pos == 0 || pos == 8) sandC.kickF(at,def.kickVol);
+        if(pos % 4 == 0) sandF.tone(def.roots[bar],at,0.18,def.bassType,def.bassVol,0,sandC.bgmG);
+        if(def.hatVol > 0 && pos % 4 == 2) sandF.noise(at,0.04,def.hatVol,7000,sandC.bgmG);
+        if(pos == 0 || pos == 8) sandF.kick(at,def.kickVol);
         sandC.step++;
     },def.ms);
     return true;
 }
 
-sandF.stopF = () => {
+sandF.stop = () => {
     if(sandC.loopId != null) clearInterval(sandC.loopId);
     sandC.loopId = null;
     sandC.bgmName = null;
 }
 
-sandF.volF = (v) => {
+sandF.vol = (v) => {
     if(v < 0) v = 0;
     if(v > 1) v = 1;
     sandC.vol = v;
@@ -263,7 +263,7 @@ sandF.volF = (v) => {
     return sandC.vol;
 }
 
-sandF.muteF = () => {
+sandF.mute = () => {
     sandC.mute = sandC.mute == false;
     if(sandC.mas != null){
         if(sandC.mute) sandC.mas.gain.value = 0;
