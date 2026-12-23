@@ -127,6 +127,15 @@ pisC.karC = {
 pisC.karF = {};
 pisC.karF.load = () => {
     sandF.vol(0.5);
+    let stopD = El("div", "bt stop");
+    stopD.textContent = "　　";
+    stopD.addEventListener("click", () => {
+        sandF.stop();
+        sandF.se("back");
+    });
+    pisC.karC.Ds["bgms"].appendChild(stopD);
+
+    //bgm
     for(let name of Object.keys(sandC.Bgms)){
         let div = El("div", "bt");
         div.textContent = name;
@@ -135,13 +144,8 @@ pisC.karF.load = () => {
         });
         pisC.karC.Ds["bgms"].appendChild(div);
     }
-    let stopD = El("div", "bt stop");
-    stopD.textContent = "■ stop";
-    stopD.addEventListener("click", () => {
-        sandF.stop();
-        sandF.se("back");
-    });
-    pisC.karC.Ds["bgms"].appendChild(stopD);
+
+    //se
     for(let name of Object.keys(sandC.Ses)){
         let div = El("div", "bt");
         div.textContent = name;
