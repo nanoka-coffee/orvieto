@@ -107,13 +107,56 @@ milC.kuuF.reload = () => {
 // #endregion
 
 
+// #region pisa
+let pisD = document.getElementById("pisa");
+let pisC = {
+    Ds:{
+
+    }
+}
+let pisF = {}
+
+pisC.karD = pisD.querySelector(".kari");
+ pisC.Ds["Kari"] = pisC.karD;
+pisC.karC = {
+    Ds:{
+        "bgms":pisC.karD.querySelector(".ls.bgms .list"),
+        "ses":pisC.karD.querySelector(".ls.ses .list"),
+    }
+}
+pisC.karF = {};
+pisC.karF.load = () => {
+    sandF.vol(0.5);
+    for(let name of Object.keys(sandC.Bgms)){
+        let div = El("div", "bt");
+        div.textContent = name;
+        div.addEventListener("click", () => {
+            sandF.bgm(name);
+        });
+        pisC.karC.Ds["bgms"].appendChild(div);
+    }
+    for(let name of Object.keys(sandC.Ses)){
+        let div = El("div", "bt");
+        div.textContent = name;
+        div.addEventListener("click", () => {
+            sandF.se(name);
+        });
+        pisC.karC.Ds["ses"].appendChild(div);
+
+    }
+}
+// #endregion
+
+
+
 //#region start
 function start(){
     Style.tekiou();
     OBS.load();
 
     mainF.load();
-    milF.load();
+    // milF.load();
+    pisC.karF.load();
 
     let hash = location.hash.replace("?", "");
     let space = Spaces.find(a => a.name == hash);

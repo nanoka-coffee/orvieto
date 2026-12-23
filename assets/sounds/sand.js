@@ -1,10 +1,10 @@
 // sand.js :: keygen式の効果音とBGM。WebAudio合成のみ、音声ファイルなし。
 // 使い方:
-//     sandF.se("ok");                効果音を鳴らす（名前は下の sandC.Ses 参照）
-//     sandF.bgm("key");            BGM開始/切替（"key" / "goth" / "lite"）
-//     sandF.stop();                    BGM停止
-//     sandF.vol(0.5);                音量 0〜1
-//     sandF.mute();                    ミュート切替（戻り値はミュート中かどうか）
+//     sandF.se("ok");       効果音を鳴らす（名前は下の sandC.Ses 参照）
+//     sandF.bgm("key");     BGM開始/切替（"key" / "goth" / "lite"）
+//     sandF.stop();         BGM停止
+//     sandF.vol(0.5);       音量 0〜1
+//     sandF.mute();         ミュート切替（戻り値はミュート中かどうか）
 // AudioContextは初回呼び出し時に作るので、クリック等の操作の中で呼ぶこと。
 
 let sandC = {
@@ -19,6 +19,94 @@ let sandC = {
     step:0,
 }
 let sandF = {};
+
+sandC.Bgms = {
+    key:{ // 本命。D minor高速アルペジオ
+        ms:107, arpType:"square",
+        arpVol:0.07, arpLen:0.09, arpEvery:2, arpUp:12,
+        bassType:"sawtooth",
+        bassVol:0.16, hatVol:0.06, kickVol:0.5,
+        org:false, bell:false,
+        chords:[[62,65,69],[58,62,65],[53,57,60],[55,59,62]],
+        roots:[50,46,41,43]
+    },
+    goth:{ // 陰鬱・神聖。遅め、オルガンと鐘
+        ms:167, arpType:"triangle",
+        arpVol:0.05, arpLen:0.22, arpEvery:4, arpUp:12,
+        bassType:"triangle",
+        bassVol:0.18, hatVol:0, kickVol:0.28,
+        org:true, bell:true,
+        chords:[[62,65,69],[58,62,65],[55,58,62],[57,61,64]],
+        roots:[38,34,31,33]
+    },
+    lite:{ // 明るめ。C major、軽快
+        ms:114, arpType:"triangle",
+        arpVol:0.09, arpLen:0.1, arpEvery:2 ,arpUp:12,
+        bassType:"square",
+        bassVol:0.1, hatVol:0.04, kickVol:0.35,
+        org:false, bell:false,
+        chords:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],
+        roots:[48,45,41,43]
+    }
+}
+sandC.Ses = {
+    hover:() => { sandF.arp([86,93],0.03,0.07,"square",0.06); },
+    click:() => {
+        sandF.arp([74,81,86],0.025,0.08,"square",0.1);
+        sandF.noise(sandF.ctx().currentTime,0.03,0.05,6000,sandC.seG);
+    },
+    select:() => { sandF.arp([81,86],0.035,0.1,"square",0.09); },
+    back:() => { sandF.arp([86,81,74],0.03,0.09,"square",0.08); },
+    open:() => { sandF.arp([69,74,81],0.04,0.14,"triangle",0.12); },
+    close:() => { sandF.arp([81,74,69],0.04,0.12,"triangle",0.1); },
+    ok:() => { sandF.arp([74,77,81,86,89],0.045,0.16,"square",0.11); },
+    ng:() => {
+        let at = sandF.ctx().currentTime;
+        sandF.tone(50,at,0.22,"sawtooth",0.12,-4,sandC.seG);
+        sandF.tone(49,at + 0.02,0.22,"sawtooth",0.08,-4,sandC.seG);
+    },
+    error:() => {
+        let at = sandF.ctx().currentTime;
+        for(let i = 0;i < 3;i++){
+            sandF.tone(46,at + i * 0.13,0.11,"sawtooth",0.13,0,sandC.seG);
+            sandF.tone(47,at + i * 0.13,0.11,"square",0.06,0,sandC.seG);
+        }
+    },
+    coin:() => { sandF.arp([95,98,102],0.04,0.2,"square",0.1); },
+    save:() => { sandF.arp([74,81,86,93],0.07,0.3,"triangle",0.12); },
+    type:() => {
+        let at = sandF.ctx().currentTime;
+        sandF.noise(at,0.025,0.07,5000,sandC.seG);
+        sandF.tone(88 + Math.floor(Math.random() * 5),at,0.04,"square",0.04,0,sandC.seG);
+    },
+    jump:() => {
+        let at = sandF.ctx().currentTime;
+        sandF.tone(69,at,0.18,"square",0.08,12,sandC.seG);
+    },
+    hit:() => {
+        let at = sandF.ctx().currentTime;
+        sandF.noise(at,0.12,0.14,1200,sandC.seG);
+        sandF.tone(55,at,0.16,"sawtooth",0.13,-12,sandC.seG);
+    },
+    warp:() => {
+        let at = sandF.ctx().currentTime;
+        sandF.tone(62,at,0.35,"sawtooth",0.08,24,sandC.seG);
+        sandF.noise(at,0.3,0.04,2000,sandC.seG);
+    },
+    levelup:() => {
+        sandF.arp([74,77,81,86,89,93,98],0.06,0.28,"square",0.1);
+        sandF.arp([62,69,74],0.12,0.4,"triangle",0.1);
+    },
+    clear:() => {
+        sandF.arp([74,77,81,86],0.09,0.35,"square",0.1);
+        sandF.arp([86,89,93,98],0.09,0.5,"triangle",0.1);
+    },
+    boot:() => {
+        sandF.arp([62,69,74,77,81,86,93],0.06,0.3,"triangle",0.14);
+        sandF.arp([74,81,86],0.06,0.3,"square",0.05);
+    }
+}
+
 sandF.ctx = () => {
     if(sandC.ctx == null){
         let AC = window.AudioContext;
@@ -124,63 +212,6 @@ sandF.arp = (notes,step,len,type,vol) => {
     for(let i = 0;i < notes.length;i++) sandF.tone(notes[i],at + i * step,len,type,vol,0,sandC.seG);
 }
 
-sandC.Ses = {
-    hover:() => { sandF.arp([86,93],0.03,0.07,"square",0.06); },
-    click:() => {
-        sandF.arp([74,81,86],0.025,0.08,"square",0.1);
-        sandF.noise(sandF.ctx().currentTime,0.03,0.05,6000,sandC.seG);
-    },
-    select:() => { sandF.arp([81,86],0.035,0.1,"square",0.09); },
-    back:() => { sandF.arp([86,81,74],0.03,0.09,"square",0.08); },
-    open:() => { sandF.arp([69,74,81],0.04,0.14,"triangle",0.12); },
-    close:() => { sandF.arp([81,74,69],0.04,0.12,"triangle",0.1); },
-    ok:() => { sandF.arp([74,77,81,86,89],0.045,0.16,"square",0.11); },
-    ng:() => {
-        let at = sandF.ctx().currentTime;
-        sandF.tone(50,at,0.22,"sawtooth",0.12,-4,sandC.seG);
-        sandF.tone(49,at + 0.02,0.22,"sawtooth",0.08,-4,sandC.seG);
-    },
-    error:() => {
-        let at = sandF.ctx().currentTime;
-        for(let i = 0;i < 3;i++){
-            sandF.tone(46,at + i * 0.13,0.11,"sawtooth",0.13,0,sandC.seG);
-            sandF.tone(47,at + i * 0.13,0.11,"square",0.06,0,sandC.seG);
-        }
-    },
-    coin:() => { sandF.arp([95,98,102],0.04,0.2,"square",0.1); },
-    save:() => { sandF.arp([74,81,86,93],0.07,0.3,"triangle",0.12); },
-    type:() => {
-        let at = sandF.ctx().currentTime;
-        sandF.noise(at,0.025,0.07,5000,sandC.seG);
-        sandF.tone(88 + Math.floor(Math.random() * 5),at,0.04,"square",0.04,0,sandC.seG);
-    },
-    jump:() => {
-        let at = sandF.ctx().currentTime;
-        sandF.tone(69,at,0.18,"square",0.08,12,sandC.seG);
-    },
-    hit:() => {
-        let at = sandF.ctx().currentTime;
-        sandF.noise(at,0.12,0.14,1200,sandC.seG);
-        sandF.tone(55,at,0.16,"sawtooth",0.13,-12,sandC.seG);
-    },
-    warp:() => {
-        let at = sandF.ctx().currentTime;
-        sandF.tone(62,at,0.35,"sawtooth",0.08,24,sandC.seG);
-        sandF.noise(at,0.3,0.04,2000,sandC.seG);
-    },
-    levelup:() => {
-        sandF.arp([74,77,81,86,89,93,98],0.06,0.28,"square",0.1);
-        sandF.arp([62,69,74],0.12,0.4,"triangle",0.1);
-    },
-    clear:() => {
-        sandF.arp([74,77,81,86],0.09,0.35,"square",0.1);
-        sandF.arp([86,89,93,98],0.09,0.5,"triangle",0.1);
-    },
-    boot:() => {
-        sandF.arp([62,69,74,77,81,86,93],0.06,0.3,"triangle",0.14);
-        sandF.arp([74,81,86],0.06,0.3,"square",0.05);
-    }
-}
 
 sandF.se = (name) => {
     let fn = sandC.Ses[name];
@@ -190,35 +221,7 @@ sandF.se = (name) => {
 }
 
 // BGM定義。chordsは小節ごとの和音、rootsはベース音
-sandC.Bgms = {
-    key:{ // 本命。D minor高速アルペジオ
-        ms:107, arpType:"square",
-        arpVol:0.07, arpLen:0.09, arpEvery:2, arpUp:12,
-        bassType:"sawtooth",
-        bassVol:0.16, hatVol:0.06, kickVol:0.5,
-        org:false, bell:false,
-        chords:[[62,65,69],[58,62,65],[53,57,60],[55,59,62]],
-        roots:[50,46,41,43]
-    },
-    goth:{ // 陰鬱・神聖。遅め、オルガンと鐘
-        ms:167, arpType:"triangle",
-        arpVol:0.05, arpLen:0.22, arpEvery:4, arpUp:12,
-        bassType:"triangle",
-        bassVol:0.18, hatVol:0, kickVol:0.28,
-        org:true, bell:true,
-        chords:[[62,65,69],[58,62,65],[55,58,62],[57,61,64]],
-        roots:[38,34,31,33]
-    },
-    lite:{ // 明るめ。C major、軽快
-        ms:114, arpType:"triangle",
-        arpVol:0.09, arpLen:0.1, arpEvery:2 ,arpUp:12,
-        bassType:"square",
-        bassVol:0.1, hatVol:0.04, kickVol:0.35,
-        org:false, bell:false,
-        chords:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],
-        roots:[48,45,41,43]
-    }
-}
+
 
 sandF.bgm = (name) => {
     let def = sandC.Bgms[name];

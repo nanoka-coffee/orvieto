@@ -900,6 +900,42 @@ input[type="range"].slider::-webkit-slider-thumb:hover{
 #pisa{
     content:"古都、学術都市。本・謎・知";
 }
+#pisa .kari{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+
+    & .ls{
+        width: 90%;
+        padding: 10px;
+        border: 2px solid;
+         border-radius: 20px;
+        &.bgms{ background: #def0ff; border-color: #b5dcff }
+        &.ses { background: #efffe1; border-color: #d6ffb5 }
+
+        & .list{
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-start;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            width: 100%;
+        
+            & .bt{
+                display: inline-flex;
+                justify-content: center;
+                align-items: center;
+                padding: 3px 5px;
+                background: #b2b2b210;
+            }
+        }
+        &.bgms .bt:hover{ background: #b5dcff }
+        &.ses  .bt:hover{ background: #d6ffb5 }
+    }
+}
 /* #endregion */
 
 
