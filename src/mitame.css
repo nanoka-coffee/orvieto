@@ -833,6 +833,21 @@ input[type="range"].slider::-webkit-slider-thumb:hover{
         background: #bb6a51;
         color: #fffcf4;
     }
+
+    & .big{
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 90%;
+        height: fit-content;
+        padding: 10px 15px;
+        background: #ffffff;
+        border: 3px solid #b5dcff;
+         border-radius: 10px;
+        transition: scale 0.1s;
+        box-sizing: border-box;
+        &:active{ scale: 0.90 }
+    }
 }
 #milano .links{
     display: flex;
