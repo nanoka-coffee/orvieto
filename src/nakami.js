@@ -71,7 +71,8 @@ milC.kuuD = milD.querySelector('.kuumae'); //空前(空港)
  milC.Ds["kuumae"] = milC.kuuD;
 milC.kuuC = {
     Ds:{
-        "link": milC.kuuD.querySelector(".link"),
+        "atama": milC.kuuD.querySelector(".jantou"),
+        "link": milC.kuuD.querySelector(".kantue .link"),
     },
     tog: false,
 }
@@ -82,11 +83,13 @@ milC.kuuF.tog = (code = null) => {
     if(code != null &&  code) pre = true;
     if(code != null && !code) pre = false;
 
-    if(pre) milC.kuuD.classList.add("on");
-    else milC.kuuD.classList.remove("on");
+    if(pre) milC.kuuD.classList.add("tog");
+    else milC.kuuD.classList.remove("tog");
     
     milC.kuuC.tog = pre;
 } //↑美しい関数（主観）
+milC.kuuC.Ds["atama"].addEventListener("click", () => milC.kuuF.tog());
+
 milC.kuuF.reload = () => {
     for(let li of Links){
         let div = El('div', 'item');

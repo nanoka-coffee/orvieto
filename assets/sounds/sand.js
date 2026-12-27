@@ -467,3 +467,8 @@ sandF.mute = () => {
     }
     return sandC.mute;
 }
+
+sandF.list = (code) => {
+    if(code =="se") return Object.key(sandC.Ses);
+    if(code == "bgm") return Object.key(sandC.Bgms);
+}
