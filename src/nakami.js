@@ -72,6 +72,7 @@ milC.kuuD = milD.querySelector('.kuumae'); //空前(空港)
 milC.kuuC = {
     Ds:{
         "atama": milC.kuuD.querySelector(".jantou"),
+        "ride": milC.kuuD.querySelector(".kantue .ride"),
         "link": milC.kuuD.querySelector(".kantue .link"),
     },
     tog: false,
@@ -90,23 +91,59 @@ milC.kuuF.tog = (code = null) => {
 } //↑美しい関数（主観）
 milC.kuuC.Ds["atama"].addEventListener("click", () => milC.kuuF.tog());
 
-milC.kuuF.reload = () => {
+milC.kuuF.reload = (tag = null) => {
+    let rideD = milC.kuuC.Ds["ride"];
+    let linkD = milC.kuuC.Ds["link"];
+
+    if(tag == null){ //乗り口を並べる
+        rideD.replaceChildren();
+        rideD.style.display = "flex";
+        linkD.style.display = "none";
+
+        let tags = [...new Set(Links.flatMap(li => li.tag ?? []))];
+        for(let t of tags){
+            let div = El('div', 'item');
+
+            let name = El('div', 'name');
+            name.innerText = t;
+            div.appendChild(name);
+
+            div.addEventListener('click', () => milC.kuuF.reload(t));
+
+            rideD.appendChild(div);
+        }
+        return;
+    }
+
+    //乗り口を押したら、rideを隠してlinkにaを並べる
+    linkD.replaceChildren();
+    rideD.style.display = "none";
+    linkD.style.display = "flex";
+
+    let back = El('div', 'item');
+    let backName = El('div', 'name');
+    backName.innerText = "← 乗り口へ戻る";
+    back.appendChild(backName);
+    back.addEventListener('click', () => milC.kuuF.reload());
+    linkD.appendChild(back);
+
     for(let li of Links){
-        let div = El('div', 'item');
-        
+        if(!(li.tag ?? []).includes(tag)) continue;
+
+        let a = El('a', 'item');
+        a.href = li.href;
+        a.target = "_blank";
+        a.rel = "noopener";
+
         let name = El('div', 'name');
         name.innerText = li.name;
         if(li.desc) name.dataset.description = li.desc;
-        div.appendChild(name);
+        a.appendChild(name);
 
-        div.addEventListener('click', () => {
-            // li.hrefを_blankで開く
-            window.open(li.href, '_blank');
-        });
-        
-        milC.kuukD.appendChild(div);
+        linkD.appendChild(a);
     }
 }
+milC.kuuF.reload();
 // #endregion
 
 

@@ -897,7 +897,7 @@ input[type="range"].slider::-webkit-slider-thumb:hover{
         border-top: 2px solid #b5dcff72;
         box-sizing: border-box;
 
-        & .links{
+        & .ride, & .link{
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
@@ -905,15 +905,11 @@ input[type="range"].slider::-webkit-slider-thumb:hover{
             gap: 0;
             width: 100%;
             height: fit-content;
+            max-height: 100%;
             padding: 10px 0;
             border: 2px solid #ea724a;
-            position: absolute;
-            top: 50px;
-            left: 50%;
-            transform: translateX(-50%);
             overflow-y: scroll;
             box-sizing: border-box;
-            z-index: 3;
 
             & .item{
                 display: block;
@@ -922,7 +918,9 @@ input[type="range"].slider::-webkit-slider-thumb:hover{
                 border: 1px dashed #00000000;
                 border-left: none;
                 border-right: none;
+                color: inherit;
                 text-align: left;
+                text-decoration: none;
                 line-height: 20px;
                 cursor: pointer;
                 box-sizing: border-box;
