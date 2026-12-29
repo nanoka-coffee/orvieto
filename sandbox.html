@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KEYGEN-16 // STEP SEQUENCER</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh;background:#07080f;color:#c8d6ff;
+    font-family:"Courier New",ui-monospace,monospace;
+    display:flex;align-items:center;justify-content:center;padding:20px 12px;
+    background-image:
+      radial-gradient(ellipse at 50% -10%,#1b2350 0,transparent 60%),
+      repeating-linear-gradient(0deg,transparent 0 3px,#00000033 3px 4px);
+  }
+  #win{
+    width:min(980px,100%);background:#0d1020;border:2px solid #3d4a8a;
+    box-shadow:0 0 0 2px #05060c,0 0 42px #24307a66,inset 0 0 60px #00000055;
+  }
+  #titlebar{
+    background:linear-gradient(90deg,#1a2160,#3d2a7a 55%,#0e4a6e);
+    color:#eaf2ff;padding:8px 12px;font-weight:bold;letter-spacing:2px;
+    display:flex;justify-content:space-between;align-items:center;font-size:14px;
+    text-shadow:0 0 8px #7fd4ff;
+  }
+  #titlebar .btns span{
+    display:inline-block;width:20px;height:16px;line-height:14px;text-align:center;
+    border:1px solid #8fb7ff;background:#141a3d;margin-left:4px;font-size:11px;
+  }
+  #body{padding:16px}
+  h1{
+    font-size:clamp(22px,4.5vw,38px);letter-spacing:4px;color:#7fd4ff;
+    text-shadow:2px 2px 0 #b13dff,-1px -1px 0 #00e5a0,0 0 22px #2a7fff88;
+  }
+  #sub{color:#8a97c9;font-size:12px;letter-spacing:2px;margin:4px 0 16px}
+  #sub b{color:#00e5a0}
+  #bar{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    background:#090c1a;border:1px solid #2a3468;padding:10px;margin-bottom:14px;
+  }
+  button{
+    font-family:inherit;font-weight:bold;letter-spacing:1px;cursor:pointer;
+    background:linear-gradient(180deg,#2a3468,#141a3d);color:#dbe7ff;
+    border:1px solid #5a6fc0;padding:9px 16px;font-size:14px;
+    box-shadow:inset 0 1px 0 #ffffff33,0 2px 0 #05060c;
+  }
+  button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #ffffff33}
+  #playBtn{color:#00e5a0;border-color:#00e5a0;min-width:118px}
+  #playBtn.on{color:#ff5470;border-color:#ff5470}
+  label{font-size:12px;letter-spacing:2px;color:#8a97c9}
+  #bpm{
+    width:72px;background:#05060c;color:#ffe95a;border:1px solid #5a6fc0;
+    font-family:inherit;font-size:18px;font-weight:bold;text-align:center;padding:6px 2px;
+  }
+  input[type=range]{accent-color:#b13dff;width:130px}
+  #lcd{
+    margin-left:auto;background:#02140c;color:#00e5a0;border:1px solid #0a5c3c;
+    padding:7px 12px;font-size:13px;letter-spacing:1px;min-width:190px;text-align:right;
+    text-shadow:0 0 6px #00e5a0;
+  }
+  #gridWrap{overflow-x:auto;padding-bottom:6px}
+  #grid{display:grid;gap:3px;min-width:720px}
+  .rowLabel{
+    font-size:11px;color:#8a97c9;display:flex;align-items:center;justify-content:flex-end;
+    padding-right:7px;letter-spacing:1px;
+  }
+  .rowLabel.root{color:#ffe95a;font-weight:bold}
+  .cell{
+    height:26px;background:#11162e;border:1px solid #232c58;cursor:pointer;
+    transition:background .05s,box-shadow .05s;
+  }
+  .cell.beat{background:#161d3d}
+  .cell:hover{border-color:#7fd4ff}
+  .cell.on{
+    background:linear-gradient(180deg,#ffe95a,#ff9d2e);
+    border-color:#fff3a0;box-shadow:0 0 10px #ffb02e88,inset 0 1px 0 #fff;
+  }
+  .cell.col{background:#1d2a5e}
+  .cell.on.col{
+    background:linear-gradient(180deg,#ffffff,#7fd4ff);
+    box-shadow:0 0 16px #7fd4ff;
+  }
+  .stepNum{font-size:10px;color:#5a6a9e;text-align:center;padding-top:3px}
+  .stepNum.beat{color:#c8d6ff;font-weight:bold}
+  #ioBox{margin-top:14px;background:#090c1a;border:1px solid #2a3468;padding:10px}
+  #ioText{
+    width:100%;height:150px;background:#05060c;color:#9fe8c0;border:1px solid #2a3468;
+    font-family:inherit;font-size:11px;line-height:1.5;padding:8px;resize:vertical;
+  }
+  #ioBar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center}
+  #foot{
+    margin-top:14px;color:#5a6a9e;font-size:11px;letter-spacing:1px;line-height:1.8;
+    border-top:1px dashed #2a3468;padding-top:10px;
+  }
+  #foot b{color:#8a97c9}
+  .blink{animation:blink 1.1s steps(1) infinite;color:#00e5a0}
+  @media (max-width:640px){
+    #body{padding:12px 8px}
+    .rowLabel{font-size:9px;padding-right:3px}
+    .cell{height:22px}
+    button{padding:9px 10px}
+  }
+  .typeBtn{opacity:.55}
+  .typeBtn.sel{opacity:1;box-shadow:0 0 12px currentColor,inset 0 1px 0 #ffffff55}
+  #stepBtns{display:flex;gap:4px;align-items:center}
+  #stepBtns button{padding:9px 10px}
+  #stepCount{color:#ffe95a;font-weight:bold;min-width:74px;text-align:center;font-size:14px}
+  @keyframes blink{50%{opacity:0}}
+</style>
+</head>
+<body>
+<div id="win">
+  <div id="titlebar">
+    <span>KEYGEN-16.EXE — CRACKED BY NANOKA</span>
+    <span class="btns"><span>_</span><span>□</span><span>×</span></span>
+  </div>
+  <div id="body">
+    <h1>KEYGEN-16</h1>
+    <div id="sub">16-STEP ARPEGGIO SEQUENCER // SAW ×2 DETUNE // <b>A MINOR</b> // NO SAMPLES, PURE MATH</div>
+
+    <div id="bar">
+      <button id="playBtn" type="button">▶ PLAY</button>
+      <label for="bpm">BPM</label>
+      <input id="bpm" type="number" min="40" max="300" step="1" value="145">
+      <input id="bpmRange" type="range" min="40" max="300" step="1" value="145">
+      <span id="stepBtns">
+        <button type="button" data-step="-16">-16</button>
+        <button type="button" data-step="-4">-4</button>
+        <span id="stepCount">16 STEPS</span>
+        <button type="button" data-step="4">+4</button>
+        <button type="button" data-step="16">+16</button>
+      </span>
+      <button id="randomBtn" type="button">RANDOM</button>
+      <button id="clearBtn" type="button">CLEAR</button>
+      <div id="lcd">READY<span class="blink">_</span></div>
+    </div>
+
+    <div id="bar" style="margin-bottom:14px">
+      <label>波形</label>
+      <button type="button" class="typeBtn" data-type="1" style="color:#4dd8ff;border-color:#4dd8ff">〜 SINE</button>
+      <button type="button" class="typeBtn" data-type="2" style="color:#ff4dd8;border-color:#ff4dd8">⊓ SQUARE</button>
+      <button type="button" class="typeBtn sel" data-type="4" style="color:#ffb02e;border-color:#ffb02e">╱ SAW</button>
+      <button type="button" class="typeBtn" data-type="8" style="color:#00e5a0;border-color:#00e5a0">△ TRIANGLE</button>
+      <span style="color:#8a97c9;font-size:11px;letter-spacing:1px">同じマスに重ね置きできる</span>
+    </div>
+    <div id="gridWrap"><div id="grid"></div></div>
+
+    <div id="ioBox">
+      <div id="ioBar">
+        <label>sand.js 譜面テキスト</label>
+        <button id="exportBtn" type="button">EXPORT</button>
+        <button id="importBtn" type="button">IMPORT</button>
+        <button id="copyBtn" type="button">COPY</button>
+        <span id="ioMsg" style="color:#8a97c9;font-size:11px"></span>
+      </div>
+      <textarea id="ioText" spellcheck="false" placeholder="EXPORTを押すと sandC.Bgms 形式のテキストが出る。貼り付けてIMPORTで読み込める。"></textarea>
+    </div>
+
+    <div id="foot">
+      <b>CLICK</b> マスを置く／消す　<b>DRAG</b> なぞって置く　<b>RIGHT-CLICK</b> 消す　<b>SPACE</b> 再生／停止<br>
+      REGISTERED TO: <b>YOU</b>　SERIAL: <b>XXXX-XXXX-XXXX-16ST</b>　100% CLEAN, NO VIRUS (たぶん)
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ===== 譜面データ =====
+   Aマイナースケール2オクターブ（15音）。上から高い順。 */
+let scale = [
+  ["A5",880.00],["G5",783.99],["F5",698.46],["E5",659.25],["D5",587.33],
+  ["C5",523.25],["B4",493.88],["A4",440.00],["G4",392.00],["F4",349.23],
+  ["E4",329.63],["D4",293.66],["C4",261.63],["B3",246.94],["A3",220.00]
+];
+let STEPS = 16;
+let MAXSTEPS = 128;
+let grid = []; /* 各マスは波形ビットマスク 1=sine 2=square 4=saw 8=triangle */
+let curType = 4;
+let typeColor = {1:"#4dd8ff",2:"#ff4dd8",4:"#ffb02e",8:"#00e5a0"};
+let typeWave = {1:"sine",2:"square",4:"sawtooth",8:"triangle"};
+let typeGain = {1:0.34,2:0.13,4:0.22,8:0.3};
+function blankGrid(){
+  grid = [];
+  for(let r = 0; r < scale.length; r++){
+    grid.push(new Array(MAXSTEPS).fill(0));
+  }
+}
+/* keygen風アルペジオ初期パターン [行, 列] */
+let preset = [
+  [7,0],[4,1],[2,2],[0,3],[2,4],[4,5],[7,6],[4,7],
+  [5,8],[2,9],[1,10],[2,11],[4,12],[2,13],[4,14],[7,15],
+  [14,0],[14,4],[12,8],[11,12]
+];
+function loadPreset(){
+  blankGrid();
+  preset.forEach(function(p){ grid[p[0]][p[1]] |= 4; });
+}
+loadPreset();
+
+/* ===== グリッド描画 ===== */
+let gridD = document.getElementById("grid");
+let cells = [];
+function buildGrid(){
+  gridD.style.minWidth = STEPS <= 16 ? "0" : (44 + STEPS * 34) + "px";
+  gridD.style.gridTemplateColumns = "44px repeat(" + STEPS + ",1fr)";
+  document.getElementById("stepCount").textContent = STEPS + " STEPS";
+  gridD.innerHTML = "";
+  cells = [];
+  for(let r = 0; r < scale.length; r++){
+    let lab = document.createElement("div");
+    lab.className = "rowLabel" + (scale[r][0][0] === "A" ? " root" : "");
+    lab.textContent = scale[r][0];
+    gridD.appendChild(lab);
+    cells.push([]);
+    for(let c = 0; c < STEPS; c++){
+      let cell = document.createElement("div");
+      cell.className = "cell" + (c % 4 === 0 ? " beat" : "");
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+      gridD.appendChild(cell);
+      cells[r].push(cell);
+    }
+  }
+  let corner = document.createElement("div");
+  gridD.appendChild(corner);
+  for(let c = 0; c < STEPS; c++){
+    let n = document.createElement("div");
+    n.className = "stepNum" + (c % 4 === 0 ? " beat" : "");
+    n.textContent = c + 1;
+    gridD.appendChild(n);
+  }
+  paint();
+}
+function paint(){
+  for(let r = 0; r < scale.length; r++){
+    for(let c = 0; c < STEPS; c++){
+      let cell = cells[r][c], mask = grid[r][c];
+      cell.classList.toggle("on", mask !== 0);
+      if(mask === 0){ cell.style.background = ""; continue; }
+      let cols = [1,2,4,8].filter(function(t){ return mask & t; })
+        .map(function(t){ return typeColor[t]; });
+      if(cols.length === 1){
+        cell.style.background = "linear-gradient(180deg,#ffffff88," + cols[0] + " 45%)";
+      }else{
+        let seg = cols.map(function(col, i){
+          return col + " " + (i * 100 / cols.length) + "% " +
+                 ((i + 1) * 100 / cols.length) + "%";
+        }).join(",");
+        cell.style.background = "linear-gradient(90deg," + seg + ")";
+      }
+    }
+  }
+}
+let painting = null; /* true=置く false=消す */
+gridD.addEventListener("pointerdown", function(e){
+  let cell = e.target.closest(".cell");
+  if(!cell){ return; }
+  e.preventDefault();
+  let r = +cell.dataset.r, c = +cell.dataset.c;
+  painting = e.button === 2 ? false : !(grid[r][c] & curType);
+  if(painting){ grid[r][c] |= curType; }else{ grid[r][c] &= ~curType; }
+  paint();
+});
+gridD.addEventListener("pointerover", function(e){
+  if(painting === null || !(e.buttons & 1)){ return; }
+  let cell = e.target.closest(".cell");
+  if(!cell){ return; }
+  let r = +cell.dataset.r, c = +cell.dataset.c;
+  if(painting){ grid[r][c] |= curType; }else{ grid[r][c] &= ~curType; }
+  paint();
+});
+window.addEventListener("pointerup", function(){ painting = null; });
+gridD.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+/* ===== 音源 ===== */
+let actx = null, master = null;
+function ensureAudio(){
+  if(actx){ return; }
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  master = actx.createGain();
+  master.gain.value = 0.5;
+  /* 軽いディレイでkeygen感を足す */
+  let delay = actx.createDelay(1);
+  delay.delayTime.value = 0.28;
+  let fb = actx.createGain(); fb.gain.value = 0.32;
+  let wet = actx.createGain(); wet.gain.value = 0.18;
+  master.connect(actx.destination);
+  master.connect(delay);
+  delay.connect(fb); fb.connect(delay);
+  delay.connect(wet); wet.connect(actx.destination);
+}
+function noteOn(freq, t, type){
+  /* 波形×2 デチューン + 短いディケイ */
+  let g = actx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(typeGain[type], t + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+  let f = actx.createBiquadFilter();
+  f.type = "lowpass";
+  f.frequency.setValueAtTime(5200, t);
+  f.frequency.exponentialRampToValueAtTime(1400, t + 0.2);
+  [-7, 7].forEach(function(det){
+    let o = actx.createOscillator();
+    o.type = typeWave[type];
+    o.frequency.value = freq;
+    o.detune.value = det;
+    o.connect(f);
+    o.start(t);
+    o.stop(t + 0.3);
+  });
+  f.connect(g);
+  g.connect(master);
+}
+
+/* ===== スケジューラ（先読み方式） ===== */
+let playing = false, step = 0, nextTime = 0, timer = null;
+let drawQueue = [];
+let bpmD = document.getElementById("bpm");
+let bpmRangeD = document.getElementById("bpmRange");
+let lcdD = document.getElementById("lcd");
+let playBtnD = document.getElementById("playBtn");
+function bpm(){
+  let v = parseFloat(bpmD.value);
+  if(!(v >= 40)){ v = 40; }
+  if(v > 300){ v = 300; }
+  return v;
+}
+function scheduler(){
+  while(nextTime < actx.currentTime + 0.12){
+    let s = step, t = nextTime;
+    for(let r = 0; r < scale.length; r++){
+      let mask = grid[r][s];
+      [1,2,4,8].forEach(function(type){
+        if(mask & type){ noteOn(scale[r][1], t, type); }
+      });
+    }
+    drawQueue.push({ step: s, time: t });
+    nextTime += 60 / bpm() / 4; /* 16分音符 */
+    step = (step + 1) % STEPS;
+  }
+}
+let lastCol = -1;
+function drawLoop(){
+  if(!playing){ return; }
+  while(drawQueue.length && drawQueue[0].time <= actx.currentTime){
+    let s = drawQueue.shift().step;
+    if(lastCol >= 0){
+      for(let r = 0; r < scale.length; r++){ cells[r][lastCol].classList.remove("col"); }
+    }
+    for(let r = 0; r < scale.length; r++){ cells[r][s].classList.add("col"); }
+    lastCol = s;
+    lcdD.textContent = "PLAYING ♪ STEP " + (s + 1) + "/16 @ " + bpm() + "BPM";
+  }
+  requestAnimationFrame(drawLoop);
+}
+function play(){
+  ensureAudio();
+  actx.resume();
+  playing = true;
+  step = 0;
+  drawQueue = [];
+  nextTime = actx.currentTime + 0.06;
+  timer = setInterval(scheduler, 25);
+  playBtnD.textContent = "■ STOP";
+  playBtnD.classList.add("on");
+  requestAnimationFrame(drawLoop);
+}
+function stop(){
+  playing = false;
+  clearInterval(timer);
+  drawQueue = [];
+  if(lastCol >= 0){
+    for(let r = 0; r < scale.length; r++){ cells[r][lastCol].classList.remove("col"); }
+    lastCol = -1;
+  }
+  playBtnD.textContent = "▶ PLAY";
+  playBtnD.classList.remove("on");
+  lcdD.innerHTML = "STOPPED<span class=\"blink\">_</span>";
+}
+playBtnD.addEventListener("click", function(){ playing ? stop() : play(); });
+document.addEventListener("keydown", function(e){
+  if(e.code === "Space" && e.target.tagName !== "INPUT"){
+    e.preventDefault();
+    playing ? stop() : play();
+  }
+});
+
+/* ===== BPM同期 ===== */
+bpmD.addEventListener("input", function(){ bpmRangeD.value = bpm(); });
+bpmRangeD.addEventListener("input", function(){ bpmD.value = bpmRangeD.value; });
+
+/* ===== ボタン ===== */
+document.getElementById("clearBtn").addEventListener("click", function(){
+  blankGrid(); paint();
+});
+document.getElementById("randomBtn").addEventListener("click", function(){
+  blankGrid();
+  let chord = [0, 2, 4, 5, 7, 9, 11, 12, 14];
+  let types = [4, 4, 4, 2, 8, 1];
+  for(let c = 0; c < STEPS; c++){
+    if(Math.random() < 0.85){
+      let r = chord[Math.floor(Math.random() * chord.length)];
+      grid[r][c] |= types[Math.floor(Math.random() * types.length)];
+    }
+  }
+  grid[14][0] |= 4;
+  paint();
+});
+
+document.querySelectorAll("[data-step]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    STEPS = Math.max(4, Math.min(MAXSTEPS, STEPS + (+btn.dataset.step)));
+    if(step >= STEPS){ step = 0; }
+    buildGrid();
+  });
+});
+document.querySelectorAll(".typeBtn").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    curType = +btn.dataset.type;
+    document.querySelectorAll(".typeBtn").forEach(function(b){
+      b.classList.toggle("sel", b === btn);
+    });
+  });
+});
+
+/* ===== sand.js形式テキスト入出力 =====
+   sandC.Bgms.<name> = { tmp, rows, grid }
+   gridは1マス=16進2桁の波形ビットマスク
+   01=sine 02=square 04=sawtooth 08=triangle（重ねたら足す） */
+let ioTextD = document.getElementById("ioText");
+let ioMsgD = document.getElementById("ioMsg");
+function exportText(){
+  let lines = [];
+  lines.push("sandC.Bgms.sandbox = {");
+  lines.push("    tmp:" + bpm() + ",");
+  lines.push("    rows:[" + scale.map(function(n){ return "\"" + n[0] + "\""; }).join(",") + "],");
+  lines.push("    grid:[");
+  for(let r = 0; r < scale.length; r++){
+    let row = "";
+    for(let c = 0; c < STEPS; c++){
+      row += grid[r][c].toString(16).padStart(2, "0");
+    }
+    lines.push("        \"" + row + "\", // " + scale[r][0]);
+  }
+  lines.push("    ],");
+  lines.push("};");
+  return lines.join("\n");
+}
+function importText(text){
+  let tmpM = text.match(/tmp\s*:\s*(\d+)/);
+  let rowsM = text.match(/rows\s*:\s*\[([^\]]*)\]/);
+  let gridM = text.match(/grid\s*:\s*\[([\s\S]*?)\n\s*\]/);
+  if(!rowsM || !gridM){ throw new Error("rows/gridが見つからない"); }
+  let rows = rowsM[1].match(/"([^"]+)"/g).map(function(x){ return x.slice(1, -1); });
+  let gridRows = gridM[1].match(/"([0-9a-fA-F]+)"/g).map(function(x){ return x.slice(1, -1); });
+  if(gridRows.length === 0){ throw new Error("gridが空"); }
+  blankGrid();
+  let steps = Math.floor(gridRows[0].length / 2);
+  gridRows.forEach(function(rowStr, i){
+    let note = rows[i];
+    let r = -1;
+    for(let k = 0; k < scale.length; k++){
+      if(scale[k][0] === note){ r = k; }
+    }
+    if(r < 0){ return; } /* スケール外の行は読み飛ばす */
+    for(let c = 0; c < steps && c < MAXSTEPS; c++){
+      grid[r][c] = parseInt(rowStr.substr(c * 2, 2), 16) & 15;
+    }
+  });
+  STEPS = Math.max(4, Math.min(MAXSTEPS, steps || 16));
+  if(tmpM){
+    bpmD.value = tmpM[1];
+    bpmRangeD.value = tmpM[1];
+  }
+  buildGrid();
+}
+document.getElementById("exportBtn").addEventListener("click", function(){
+  ioTextD.value = exportText();
+  ioMsgD.textContent = "書き出した。sand.jsのBgmsにそのまま貼れる。";
+});
+document.getElementById("copyBtn").addEventListener("click", function(){
+  if(!ioTextD.value){ ioTextD.value = exportText(); }
+  ioTextD.select();
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(ioTextD.value).then(function(){
+      ioMsgD.textContent = "コピーした。";
+    }, function(){ ioMsgD.textContent = "選択したから手でコピーして。"; });
+  }else{
+    ioMsgD.textContent = "選択したから手でコピーして。";
+  }
+});
+document.getElementById("importBtn").addEventListener("click", function(){
+  try{
+    importText(ioTextD.value);
+    ioMsgD.textContent = "読み込んだ。" + STEPS + "ステップ。";
+  }catch(e){
+    ioMsgD.textContent = "読めなかった: " + e.message;
+  }
+});
+
+buildGrid();
+</script>
+</body>
+</html>
