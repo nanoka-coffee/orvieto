@@ -452,7 +452,30 @@ document.getElementById("randomBtn").addEventListener("click", function(){
 
 document.querySelectorAll("[data-step]").forEach(function(btn){
   btn.addEventListener("click", function(){
-    STEPS = Math.max(4, Math.min(MAXSTEPS, STEPS + (+btn.dataset.step)));
+    let delta = +btn.dataset.step;
+    let before = STEPS;
+    STEPS = Math.max(4, Math.min(MAXSTEPS, STEPS + delta));
+    if(delta === 16 && STEPS > before && before >= 16){
+      /* 増えた16ステップが空なら、直前の16ステップをコピーする（ドラム装填の手間省き） */
+      let empty = true;
+      for(let r = 0; r < ROWS && empty; r++){
+        for(let c = before; c < STEPS; c++){
+          if(grid[r][c] !== 0){ empty = false; break; }
+        }
+      }
+      if(empty){
+        extraRows.forEach(function(x){
+          if(/[1-9a-fA-F]/.test(x.row.substr(before * 2, (STEPS - before) * 2))){ empty = false; }
+        });
+      }
+      if(empty){
+        for(let r = 0; r < ROWS; r++){
+          for(let c = 0; c < STEPS - before; c++){
+            grid[r][before + c] = grid[r][before - 16 + c];
+          }
+        }
+      }
+    }
     if(step >= STEPS){ step = 0; }
     buildGrid();
   });
