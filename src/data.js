@@ -257,32 +257,119 @@ let Links = [
 		href:"https://www.color-site.com",
 		tag:["道具の類"]
 	},
-    
+    {
+        name:"Sprite Sheet",
+        href:"https://www.finalparsec.com/tools/sprite_sheet_maker",
+        tag:["道具の類"]  
+    },
+    {
+        name:".rarを展開",
+        href:"https://www.ezyzip.com/jp-rar.html",
+        tag:["道具の類"]  
+    },
+    {
+        name:"png -> svg",
+        href:"https://png2svg.com/ja/",
+        tag:["道具の類"]  
+    },
+    {
+        name:"きゅうくらりん",
+        href:"https://www.haraheri5ro.com/kyukurarin/",
+        tag:["道具の類"]  
+    },
+    {
+        name:"Minecraftエンチャンター (Java)",
+        href:"https://minecraft-blog.net/ja/tools/enchant-java",
+        tag:["道具の類"]  
+    },
+    {
+        name:"signalmidi",
+        href:"https://signalmidi.app/edit",
+        tag:["道具の類"]  
+    },
+    {
+        name:"scratchをhtmlに",
+        href:"https://packager.turbowarp.org/",
+        tag:["道具の類"]  
+    },
+    {
+        name:"difff 比較",
+        href:"https://difff.jp/",
+        tag:["道具の類"]  
+    },
+    {
+        name:"原神 報酬コード",
+        href:"https://genshin.hoyoverse.com/ja/gift",
+        tag:["道具の類"]  
+    },
+    {
+        name:"音程アナライザー",
+        href:"https://app.borightsblog.com/webapps/pitchviewer/",
+        tag:["道具の類"]
+    },
+    {
+        name:"あの頃当時",
+        href:"https://kotoba-page-kazuki-20261102.ribasukinokoxiao.chatgpt.site/",
+        tag:["道具の類"],
+        ura: true //ura:: pisaで特定の条件を達成しないと出てこない
+    },
+
 	{
 		name:"あすとらつーる",
 		href:"https://aspa.qwqb.net/",
-		tag:["wiki"]
+		tag:["文献調査"]
 	},
 	{
 		name:"てっらりあ",
 		href:"https://terraria.wiki.gg/wiki/Terraria_Wiki/ja",
-		tag:["wiki"]
+		tag:["文献調査"]
 	},
 	{
 		name:"あーくないつ",
 		href:"https://arknights.wikiru.jp",
-		tag:["wiki"]
+		tag:["文献調査"]
 	},
 	{
 		name:"ぶるーあーかいぶ！",
 		href:"https://bluearchive.wikiru.jp",
-		tag:["wiki"]
+		tag:["文献調査"]
 	},
 	{
 		name:"5つめの人格",
 		href:"https://wikiwiki.jp/identity5ch/",
-		tag:["wiki"]
+		tag:["文献調査"]
 	},
+    {
+        name:"大アルカナ-意味たち",
+        href:"https://tarotfun.jp/major-arcana-all/#dai00",
+        tag:["文献調査"]  
+    },
+    {
+        name:"bread.jp.net",
+        href:"https://bread.jp.net/japanese_syllabary.php",
+        tag:["文献調査"]  
+    },
+    {
+        name:"Minecraft効果音",
+        href:"https://pluspecommand.blogspot.com/2017/08/playsound.html",
+        tag:["文献調査"]  
+    },
+    {
+        name:"敵キャラの作り方",
+        href:"https://opengameseeker.com/archives/7251",
+        tag:["文献調査"]  
+    },
+    {
+        name:"ブロスタ ドロップ 確率",
+        href:"https://brawlinsights.com/ja/tools/starrdrop_chances",
+        tag:["文献調査"]  
+    },
+    {
+        name:"デュエマ カード探し",
+        href:"https://dm.takaratomy.co.jp/card/",
+        tag:["文献調査"]  
+    },
+    
 	
 	{
 		name:"dotpict",
@@ -326,23 +413,90 @@ let Links = [
 		tag:["愛ないアイ"]
 	},
 	{
-		name:"aaaaa",
-		href:"aaaaa",
+		name:"Muse",
+		href:"https://muse.ai/?aymh_complete=1",
 		tag:["愛ないアイ"]
 	},
 	{
-		name:"aaaaa",
-		href:"aaaaa",
+		name:"Claude",
+		href:"https://claude.ai",
 		tag:["愛ないアイ"]
 	},
 	{
-		name:"aaaaa",
-		href:"aaaaa",
+		name:"Suno 〈音楽〉",
+		href:"https://suno.com/create?redirected_from=signup&wid=default",
 		tag:["愛ないアイ"]
 	},
 	{
-		name:"aaaaa",
-		href:"aaaaa",
+		name:"ZETA DIVISION",
+		href:"https://zeta-ai.io/ja",
 		tag:["愛ないアイ"]
 	},
+	{
+		name:"character.ai キャラゲー",
+		href:"https://character.ai/",
+		tag:["愛ないアイ"]
+	},
+    
+    {
+        name:"Instagram",
+        href:"https://www.instagram.com/2tqre_/",
+        tag:["ソーシャルネット"]
+    },
+    {
+        name:"Threads",
+        href:"https://threads.com",
+        tag:["ソーシャルネット"]
+    },
+    {
+        name:"Twitter",
+        href:"https://x.com/koppepan_orange",
+        tag:["ソーシャルネット"]
+    },
+    {
+        name:"Karotter",
+        href:"https://karotter.com/?tab=recommended",
+        tag:["ソーシャルネット"]
+    },
+    {
+        name:"Taittsuu",
+        href:"https://taittsuu.com/home",
+        tag:["ソーシャルネット"]
+    },
+    {
+        name:"spotify",
+        href:"https://open.spotify.com/intl-ja",
+        tag:["ソーシャルネット"]
+    },
+    {
+        name:"kiite",
+        href:"https://kiite.jp/creator/Jw9F6Bqtmh",
+        tag:["ソーシャルネット"]
+    },
+    {
+        name:"bandcamp",
+        href:"https://bandcamp.com/",
+        tag:["ソーシャルネット"]
+    },
+    
+    {
+        name:"Aternos 〈MinecraftServer〉",
+        href:"https://aternos.org/go/",
+        tag:["ゲーミング"]
+    },
+    {
+        name:"BoardGameArena",
+        href:"boardgamearena.com/welcome",
+        tag:["ゲーミング"]
+    },
+    {
+        name:"Arsmagia",
+        href:"https://arcmagia.com",
+        tag:["ゲーミング"]
+    },
+    {
+        name:"cybercodeonline",
+        href:"https://cybercodeonline.com/",
+        tag:["ゲーミング"]
+    },
 ]
