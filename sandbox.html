@@ -66,6 +66,9 @@
     padding-right:7px;letter-spacing:1px;
   }
   .rowLabel.root{color:#ffe95a;font-weight:bold}
+  .rowLabel.drum{color:#ff8f8f;font-weight:bold}
+  .cell.drum{background:#1a1226;border-color:#3a2a58}
+  .cell.drum.beat{background:#221736}
   .cell{
     height:26px;background:#11162e;border:1px solid #232c58;cursor:pointer;
     transition:background .05s,box-shadow .05s;
@@ -89,11 +92,6 @@
     font-family:inherit;font-size:11px;line-height:1.5;padding:8px;resize:vertical;
   }
   #ioBar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center}
-  #foot{
-    margin-top:14px;color:#5a6a9e;font-size:11px;letter-spacing:1px;line-height:1.8;
-    border-top:1px dashed #2a3468;padding-top:10px;
-  }
-  #foot b{color:#8a97c9}
   .blink{animation:blink 1.1s steps(1) infinite;color:#00e5a0}
   @media (max-width:640px){
     #body{padding:12px 8px}
@@ -157,10 +155,6 @@
       <textarea id="ioText" spellcheck="false" placeholder="EXPORTを押すと sandC.Bgms 形式のテキストが出る。貼り付けてIMPORTで読み込める。"></textarea>
     </div>
 
-    <div id="foot">
-      <b>CLICK</b> マスを置く／消す　<b>DRAG</b> なぞって置く　<b>RIGHT-CLICK</b> 消す　<b>SPACE</b> 再生／停止<br>
-      REGISTERED TO: <b>YOU</b>　SERIAL: <b>XXXX-XXXX-XXXX-16ST</b>　100% CLEAN, NO VIRUS (たぶん)
-    </div>
   </div>
 </div>
 
@@ -173,16 +167,23 @@ let scale = [
   ["C5",523.25],["B4",493.88],["A4",440.00],["G4",392.00],["F4",349.23],
   ["E4",329.63],["D4",293.66],["C4",261.63],["B3",246.94],["A3",220.00]
 ];
+let drumRows = [["hihat",128],["kick",64]]; /* 音程のない行。グリッド下部に別枠で置く */
+let ROWS = scale.length + drumRows.length;
+function rowName(r){
+  if(r < scale.length){ return scale[r][0]; }
+  return drumRows[r - scale.length][0];
+}
 let STEPS = 16;
 let MAXSTEPS = 128;
-let grid = []; /* 各マスは波形ビットマスク 1=sine 2=square 4=saw 8=triangle */
+let grid = []; /* 各マスは波形ビットマスク 1=sine 2=square 4=saw 8=triangle 16=org 32=bell 64=kick 128=hihat */
+let extraRows = []; /* IMPORTで来たスケール外の行。編集はできないがEXPORTでそのまま戻す */
 let curType = 4;
-let typeColor = {1:"#4dd8ff",2:"#ff4dd8",4:"#ffb02e",8:"#00e5a0"};
-let typeWave = {1:"sine",2:"square",4:"sawtooth",8:"triangle"};
-let typeGain = {1:0.34,2:0.13,4:0.22,8:0.3};
+let typeColor = {1:"#4dd8ff",2:"#ff4dd8",4:"#ffb02e",8:"#00e5a0",16:"#7a5cff",32:"#ffe14d",64:"#ff5c5c",128:"#cccccc"};
+let typeWave = {1:"sine",2:"square",4:"sawtooth",8:"triangle",16:"sine",32:"triangle"}; /* org/bellは試聴用の近似 */
+let typeGain = {1:0.34,2:0.13,4:0.22,8:0.3,16:0.2,32:0.18};
 function blankGrid(){
   grid = [];
-  for(let r = 0; r < scale.length; r++){
+  for(let r = 0; r < ROWS; r++){
     grid.push(new Array(MAXSTEPS).fill(0));
   }
 }
@@ -190,11 +191,13 @@ function blankGrid(){
 let preset = [
   [7,0],[4,1],[2,2],[0,3],[2,4],[4,5],[7,6],[4,7],
   [5,8],[2,9],[1,10],[2,11],[4,12],[2,13],[4,14],[7,15],
-  [14,0],[14,4],[12,8],[11,12]
+  [14,0],[14,4],[12,8],[11,12],
+  [15,2,128],[15,6,128],[15,10,128],[15,14,128],
+  [16,0,64],[16,4,64],[16,8,64],[16,12,64]
 ];
 function loadPreset(){
   blankGrid();
-  preset.forEach(function(p){ grid[p[0]][p[1]] |= 4; });
+  preset.forEach(function(p){ grid[p[0]][p[1]] |= p[2] || 4; });
 }
 loadPreset();
 
@@ -207,15 +210,15 @@ function buildGrid(){
   document.getElementById("stepCount").textContent = STEPS + " STEPS";
   gridD.innerHTML = "";
   cells = [];
-  for(let r = 0; r < scale.length; r++){
+  for(let r = 0; r < ROWS; r++){
     let lab = document.createElement("div");
-    lab.className = "rowLabel" + (scale[r][0][0] === "A" ? " root" : "");
-    lab.textContent = scale[r][0];
+    lab.className = "rowLabel" + (r >= scale.length ? " drum" : (scale[r][0][0] === "A" ? " root" : ""));
+    lab.textContent = rowName(r);
     gridD.appendChild(lab);
     cells.push([]);
     for(let c = 0; c < STEPS; c++){
       let cell = document.createElement("div");
-      cell.className = "cell" + (c % 4 === 0 ? " beat" : "");
+      cell.className = "cell" + (r >= scale.length ? " drum" : "") + (c % 4 === 0 ? " beat" : "");
       cell.dataset.r = r;
       cell.dataset.c = c;
       gridD.appendChild(cell);
@@ -233,12 +236,12 @@ function buildGrid(){
   paint();
 }
 function paint(){
-  for(let r = 0; r < scale.length; r++){
+  for(let r = 0; r < ROWS; r++){
     for(let c = 0; c < STEPS; c++){
       let cell = cells[r][c], mask = grid[r][c];
       cell.classList.toggle("on", mask !== 0);
       if(mask === 0){ cell.style.background = ""; continue; }
-      let cols = [1,2,4,8].filter(function(t){ return mask & t; })
+      let cols = [1,2,4,8,16,32,64,128].filter(function(t){ return mask & t; })
         .map(function(t){ return typeColor[t]; });
       if(cols.length === 1){
         cell.style.background = "linear-gradient(180deg,#ffffff88," + cols[0] + " 45%)";
@@ -253,21 +256,28 @@ function paint(){
   }
 }
 let painting = null; /* true=置く false=消す */
+function cellBit(r){ /* ドラム行はそのドラム固定、音程行は選択中の波形 */
+  if(r >= scale.length){ return drumRows[r - scale.length][1]; }
+  return curType;
+}
+function applyCell(r, c){
+  let bit = cellBit(r);
+  if(painting){ grid[r][c] |= bit; }else{ grid[r][c] &= ~bit; }
+}
 gridD.addEventListener("pointerdown", function(e){
   let cell = e.target.closest(".cell");
   if(!cell){ return; }
   e.preventDefault();
   let r = +cell.dataset.r, c = +cell.dataset.c;
-  painting = e.button === 2 ? false : !(grid[r][c] & curType);
-  if(painting){ grid[r][c] |= curType; }else{ grid[r][c] &= ~curType; }
+  painting = e.button === 2 ? false : !(grid[r][c] & cellBit(r));
+  applyCell(r, c);
   paint();
 });
 gridD.addEventListener("pointerover", function(e){
   if(painting === null || !(e.buttons & 1)){ return; }
   let cell = e.target.closest(".cell");
   if(!cell){ return; }
-  let r = +cell.dataset.r, c = +cell.dataset.c;
-  if(painting){ grid[r][c] |= curType; }else{ grid[r][c] &= ~curType; }
+  applyCell(+cell.dataset.r, +cell.dataset.c);
   paint();
 });
 window.addEventListener("pointerup", function(){ painting = null; });
@@ -313,6 +323,30 @@ function noteOn(freq, t, type){
   g.connect(master);
 }
 
+function kickOn(t){
+  let o = actx.createOscillator(), g = actx.createGain();
+  o.type = "sine";
+  o.frequency.setValueAtTime(150, t);
+  o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+  g.gain.setValueAtTime(0.9, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+  o.connect(g); g.connect(master);
+  o.start(t); o.stop(t + 0.18);
+}
+function hatOn(t){
+  let len = Math.floor(actx.sampleRate * 0.05);
+  let buf = actx.createBuffer(1, len, actx.sampleRate);
+  let d = buf.getChannelData(0);
+  for(let i = 0; i < len; i++){ d[i] = Math.random() * 2 - 1; }
+  let src = actx.createBufferSource(); src.buffer = buf;
+  let f = actx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 7500;
+  let g = actx.createGain();
+  g.gain.setValueAtTime(0.32, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+  src.connect(f); f.connect(g); g.connect(master);
+  src.start(t);
+}
+
 /* ===== スケジューラ（先読み方式） ===== */
 let playing = false, step = 0, nextTime = 0, timer = null;
 let drawQueue = [];
@@ -329,11 +363,15 @@ function bpm(){
 function scheduler(){
   while(nextTime < actx.currentTime + 0.12){
     let s = step, t = nextTime;
-    for(let r = 0; r < scale.length; r++){
+    for(let r = 0; r < ROWS; r++){
       let mask = grid[r][s];
-      [1,2,4,8].forEach(function(type){
-        if(mask & type){ noteOn(scale[r][1], t, type); }
-      });
+      if(r < scale.length){
+        [1,2,4,8,16,32].forEach(function(type){
+          if(mask & type){ noteOn(scale[r][1], t, type); }
+        });
+      }
+      if(mask & 64){ kickOn(t); }
+      if(mask & 128){ hatOn(t); }
     }
     drawQueue.push({ step: s, time: t });
     nextTime += 60 / bpm() / 4; /* 16分音符 */
@@ -346,9 +384,9 @@ function drawLoop(){
   while(drawQueue.length && drawQueue[0].time <= actx.currentTime){
     let s = drawQueue.shift().step;
     if(lastCol >= 0){
-      for(let r = 0; r < scale.length; r++){ cells[r][lastCol].classList.remove("col"); }
+      for(let r = 0; r < ROWS; r++){ cells[r][lastCol].classList.remove("col"); }
     }
-    for(let r = 0; r < scale.length; r++){ cells[r][s].classList.add("col"); }
+    for(let r = 0; r < ROWS; r++){ cells[r][s].classList.add("col"); }
     lastCol = s;
     lcdD.textContent = "PLAYING ♪ STEP " + (s + 1) + "/16 @ " + bpm() + "BPM";
   }
@@ -371,7 +409,7 @@ function stop(){
   clearInterval(timer);
   drawQueue = [];
   if(lastCol >= 0){
-    for(let r = 0; r < scale.length; r++){ cells[r][lastCol].classList.remove("col"); }
+    for(let r = 0; r < ROWS; r++){ cells[r][lastCol].classList.remove("col"); }
     lastCol = -1;
   }
   playBtnD.textContent = "▶ PLAY";
@@ -392,10 +430,10 @@ bpmRangeD.addEventListener("input", function(){ bpmD.value = bpmRangeD.value; })
 
 /* ===== ボタン ===== */
 document.getElementById("clearBtn").addEventListener("click", function(){
-  blankGrid(); paint();
+  blankGrid(); extraRows = []; paint();
 });
 document.getElementById("randomBtn").addEventListener("click", function(){
-  blankGrid();
+  blankGrid(); extraRows = [];
   let chord = [0, 2, 4, 5, 7, 9, 11, 12, 14];
   let types = [4, 4, 4, 2, 8, 1];
   for(let c = 0; c < STEPS; c++){
@@ -405,6 +443,10 @@ document.getElementById("randomBtn").addEventListener("click", function(){
     }
   }
   grid[14][0] |= 4;
+  for(let c = 0; c < STEPS; c++){
+    if(c % 4 === 0){ grid[scale.length + 1][c] |= 64; }
+    if(c % 4 === 2 && Math.random() < 0.8){ grid[scale.length][c] |= 128; }
+  }
   paint();
 });
 
@@ -427,22 +469,30 @@ document.querySelectorAll(".typeBtn").forEach(function(btn){
 /* ===== sand.js形式テキスト入出力 =====
    sandC.Bgms.<name> = { tmp, rows, grid }
    gridは1マス=16進2桁の波形ビットマスク
-   01=sine 02=square 04=sawtooth 08=triangle（重ねたら足す） */
+   01=sine 02=square 04=sawtooth 08=triangle 10=org 20=bell 40=kick 80=hihat（重ねたら足す） */
 let ioTextD = document.getElementById("ioText");
 let ioMsgD = document.getElementById("ioMsg");
 function exportText(){
   let lines = [];
   lines.push("sandC.Bgms.sandbox = {");
   lines.push("    tmp:" + bpm() + ",");
-  lines.push("    rows:[" + scale.map(function(n){ return "\"" + n[0] + "\""; }).join(",") + "],");
+  let allRows = scale.map(function(n){ return n[0]; })
+    .concat(drumRows.map(function(n){ return n[0]; }))
+    .concat(extraRows.map(function(x){ return x.note; }));
+  lines.push("    rows:[" + allRows.map(function(n){ return "\"" + n + "\""; }).join(",") + "],");
   lines.push("    grid:[");
-  for(let r = 0; r < scale.length; r++){
+  for(let r = 0; r < ROWS; r++){
     let row = "";
     for(let c = 0; c < STEPS; c++){
       row += grid[r][c].toString(16).padStart(2, "0");
     }
-    lines.push("        \"" + row + "\", // " + scale[r][0]);
+    lines.push("        \"" + row + "\", // " + rowName(r));
   }
+  extraRows.forEach(function(x){
+    let row = x.row.substr(0, STEPS * 2);
+    while(row.length < STEPS * 2){ row += "00"; }
+    lines.push("        \"" + row + "\", // " + x.note);
+  });
   lines.push("    ],");
   lines.push("};");
   return lines.join("\n");
@@ -456,6 +506,7 @@ function importText(text){
   let gridRows = gridM[1].match(/"([0-9a-fA-F]+)"/g).map(function(x){ return x.slice(1, -1); });
   if(gridRows.length === 0){ throw new Error("gridが空"); }
   blankGrid();
+  extraRows = [];
   let steps = Math.floor(gridRows[0].length / 2);
   gridRows.forEach(function(rowStr, i){
     let note = rows[i];
@@ -463,9 +514,12 @@ function importText(text){
     for(let k = 0; k < scale.length; k++){
       if(scale[k][0] === note){ r = k; }
     }
-    if(r < 0){ return; } /* スケール外の行は読み飛ばす */
+    for(let k = 0; k < drumRows.length; k++){
+      if(drumRows[k][0] === note){ r = scale.length + k; }
+    }
+    if(r < 0){ extraRows.push({note:note, row:rowStr}); return; } /* スケール外は保持してEXPORTで戻す */
     for(let c = 0; c < steps && c < MAXSTEPS; c++){
-      grid[r][c] = parseInt(rowStr.substr(c * 2, 2), 16) & 15;
+      grid[r][c] = parseInt(rowStr.substr(c * 2, 2), 16); /* org/bell/kick/hihatのビットも落とさない */
     }
   });
   STEPS = Math.max(4, Math.min(MAXSTEPS, steps || 16));
@@ -493,7 +547,8 @@ document.getElementById("copyBtn").addEventListener("click", function(){
 document.getElementById("importBtn").addEventListener("click", function(){
   try{
     importText(ioTextD.value);
-    ioMsgD.textContent = "読み込んだ。" + STEPS + "ステップ。";
+    ioMsgD.textContent = "読み込んだ。" + STEPS + "ステップ。" +
+      (extraRows.length ? "スケール外" + extraRows.length + "行は編集できないけど、EXPORTでそのまま戻る。" : "");
   }catch(e){
     ioMsgD.textContent = "読めなかった: " + e.message;
   }
