@@ -1,3 +1,4 @@
+
 // #region main
 let mainD = document.getElementById('main');
 let mainC = {
@@ -91,6 +92,12 @@ milC.kuuF.tog = (code = null) => {
 } //↑美しい関数（主観）
 milC.kuuC.Ds["atama"].addEventListener("click", () => milC.kuuF.tog());
 
+milC.kuuF.see = (li) => {
+    if(li.no) return false;
+    if(li.ura && !Chiave.ura) return false;
+    if(li.dark && !Chiave.dark) return false;
+    return true;
+}
 milC.kuuF.reload = (tag = null) => {
     let rideD = milC.kuuC.Ds["ride"];
     let linkD = milC.kuuC.Ds["link"];
@@ -100,7 +107,7 @@ milC.kuuF.reload = (tag = null) => {
         rideD.style.display = "flex";
         linkD.style.display = "none";
 
-        let tags = [...new Set(Links.flatMap(li => li.tag ?? []))];
+        let tags = [...new Set(Links.filter(li => milC.kuuF.see(li)).flatMap(li => li.tag ?? []))];
         for(let t of tags){
             let div = El('div', 'item');
 
@@ -128,6 +135,7 @@ milC.kuuF.reload = (tag = null) => {
     linkD.appendChild(back);
 
     for(let li of Links){
+        if(!milC.kuuF.see(li)) continue;
         if(!(li.tag ?? []).includes(tag)) continue;
 
         let a = El('a', 'item');
@@ -195,6 +203,29 @@ pisC.karF.load = () => {
         pisC.karC.Ds["ses"].appendChild(div);
 
     }
+
+    //仮レバー。条件ができたらこのブロックごと消す
+    let levD = El("div", "ls");
+    let levT = El("small", "");
+    levT.textContent = "Chiave 〈仮レバー〉";
+    levD.appendChild(levT);
+    let levL = El("div", "list");
+    levD.appendChild(levL);
+    for(let key of ["ura", "dark"]){
+        let div = El("div", "bt");
+        let draw = () => {
+            if(Chiave[key]) div.textContent = key + ": ○";
+            else div.textContent = key + ": ×";
+        }
+        draw();
+        div.addEventListener("click", () => {
+            Chiave[key] = !Chiave[key];
+            draw();
+            milC.kuuF.reload();
+        });
+        levL.appendChild(div);
+    }
+    pisC.karD.appendChild(levD);
 }
 // #endregion
 

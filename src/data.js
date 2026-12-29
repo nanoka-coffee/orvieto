@@ -1,3 +1,4 @@
+
 (function(){
     let ooD = document.getElementById('logOutput');
     ooD.addEventListener("dblclick", () => ooD.classList.remove("on"));
@@ -185,6 +186,12 @@ const Secrates = [
         }
     }
 ]
+
+//鍵。pisaで条件を達成したら Chiave.ura = true のように開ける
+let Chiave = {
+    ura: false,
+    dark: false,
+};
 
 let Links = [
     {
