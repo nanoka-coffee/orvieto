@@ -371,6 +371,11 @@ let Links = [
     },
     
 	
+    {
+        name:"Github",
+        href:"https://github.com",
+        tag:["創作活動", "ソーシャルネット"]
+    },
 	{
 		name:"dotpict",
 		href:"https://dotpict.net",
@@ -499,4 +504,17 @@ let Links = [
         href:"https://cybercodeonline.com/",
         tag:["ゲーミング"]
     },
+
+    {
+        name:"DLSite",
+        href:"https://www.dlsite.com/maniax/mypage/wishlist",
+        tag:["おお", "ソーシャルネット"],
+        dark:true //dark:: pisaで、uraよりもさらに難解な、サイト制作者しかできないレベルの条件を達成してようやく出てくる
+    },
+    {
+        name:"Charm Breaker",
+        href:"https://charm-breaker-demo-v03-20260926.charmbreaker-demo.workers.dev/",
+        tag:["おお", "ゲーミング"],
+        dark:true
+    }
 ]
