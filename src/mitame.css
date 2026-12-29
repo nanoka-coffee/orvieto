@@ -879,7 +879,6 @@ input[type="range"].slider::-webkit-slider-thumb:hover{
             object-fit: contain;
             box-sizing: border-box;
         }
-
         & .text{
             line-height: 20px;
         }
