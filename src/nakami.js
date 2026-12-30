@@ -1,4 +1,3 @@
-
 // #region main
 let mainD = document.getElementById('main');
 let mainC = {
@@ -59,6 +58,10 @@ document.addEventListener('keyup',e => {
 //#endregion
 // #endregion
 
+
+//今回のサイトの「鍵」 ...まあ、基本if(Veritas[...]) で取り出すので、初期化は必要ないと思う。JSの楽さね、これ。開放時にVeritas[...] = trueとかするし。
+let Veritas = {};
+
 // #region Milano
 let milD = document.getElementById('milano');
 let milC = {
@@ -94,43 +97,41 @@ milC.kuuC.Ds["atama"].addEventListener("click", () => milC.kuuF.tog());
 
 milC.kuuF.see = (li) => {
     if(li.no) return false;
-    if(li.ura && !Chiave.ura) return false;
-    if(li.dark && !Chiave.dark) return false;
+    if(li.ura && !Veritas.ura) return false;
+    if(li.dark && !Veritas.dark) return false;
     return true;
 }
 milC.kuuF.reload = (tag = null) => {
     let rideD = milC.kuuC.Ds["ride"];
     let linkD = milC.kuuC.Ds["link"];
 
-    if(tag == null){ //乗り口を並べる
-        rideD.replaceChildren();
-        rideD.style.display = "flex";
-        linkD.style.display = "none";
+    if(tag == null){ //指定無し → 乗り口ロード
+        rideD.innerHTML = "";
+        rideD.classList.add("show");
+        linkD.classList.remove("show");
 
         let tags = [...new Set(Links.filter(li => milC.kuuF.see(li)).flatMap(li => li.tag ?? []))];
         for(let t of tags){
-            let div = El('div', 'item');
-
             let name = El('div', 'name');
-            name.innerText = t;
-            div.appendChild(name);
+             name.innerText = t;
+            let div = El("div", "item", [name]);
 
             div.addEventListener('click', () => milC.kuuF.reload(t));
 
             rideD.appendChild(div);
         }
+
         return;
     }
 
     //乗り口を押したら、rideを隠してlinkにaを並べる
-    linkD.replaceChildren();
-    rideD.style.display = "none";
-    linkD.style.display = "flex";
+    linkD.innerHTML = "";
+    rideD.classList.remove("show");
+    linkD.classList.add("show");
 
-    let back = El('div', 'item');
-    let backName = El('div', 'name');
-    backName.innerText = "← 乗り口へ戻る";
-    back.appendChild(backName);
+    let backName = El('div', 'name back');
+     backName.innerText = "← 乗り口へ戻る";
+    let back = El('div', 'item', [backName]);
     back.addEventListener('click', () => milC.kuuF.reload());
     linkD.appendChild(back);
 
@@ -138,15 +139,14 @@ milC.kuuF.reload = (tag = null) => {
         if(!milC.kuuF.see(li)) continue;
         if(!(li.tag ?? []).includes(tag)) continue;
 
-        let a = El('a', 'item');
-        a.href = li.href;
-        a.target = "_blank";
-        a.rel = "noopener";
-
         let name = El('div', 'name');
         name.innerText = li.name;
         if(li.desc) name.dataset.description = li.desc;
-        a.appendChild(name);
+
+        let a = El('a', 'item', [name]);
+         a.href = li.href;
+         a.target = "_blank";
+         a.rel = "noopener";
 
         linkD.appendChild(a);
     }
@@ -207,19 +207,19 @@ pisC.karF.load = () => {
     //仮レバー。条件ができたらこのブロックごと消す
     let levD = El("div", "ls");
     let levT = El("small", "");
-    levT.textContent = "Chiave 〈仮レバー〉";
+    levT.textContent = "Veritas 〈仮レバー〉";
     levD.appendChild(levT);
     let levL = El("div", "list");
     levD.appendChild(levL);
     for(let key of ["ura", "dark"]){
         let div = El("div", "bt");
         let draw = () => {
-            if(Chiave[key]) div.textContent = key + ": ○";
+            if(Veritas[key]) div.textContent = key + ": ○";
             else div.textContent = key + ": ×";
         }
         draw();
         div.addEventListener("click", () => {
-            Chiave[key] = !Chiave[key];
+            Veritas[key] = !Veritas[key];
             draw();
             milC.kuuF.reload();
         });
@@ -230,6 +230,18 @@ pisC.karF.load = () => {
 // #endregion
 
 
+// #region 開始時タップ
+let welD = document.getElementById("welcome");
+let welC = {
+    clickB:welD.querySelector(".click")
+}
+welC.clickB.addEventListener("click", async() => {
+    nicoText("簡易ロード中です。少々お待ちを〜〜")
+    await sandF.se("boot"); //意味があるかないかはさておき、わかりやすくするためのawait
+    welD.remove();
+    nicoText("ロード完了！イタリアへようこそ！")
+})
+// #endregion
 
 //#region start
 function start(){

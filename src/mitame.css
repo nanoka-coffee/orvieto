@@ -815,9 +815,48 @@ input[type="range"].slider::-webkit-slider-thumb:hover{
 }
 
 
-/* 
-今回の基調: 
-*/
+#welcome{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100vh;
+    background: #b2b2b250;
+    position: absolute;
+    inset: 0;
+    z-index: 2147483647;
+
+    & .inner{
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        width: fit-content;
+        height: 100%;
+
+        & .text{
+            display: block;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            font-family: craft;
+            & .naibu{ font-size: 16px }
+        }
+        & .click{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 60%;
+            height: 60%;
+            font-family: 'craft';
+            font-size: 60px;
+            background: #f0f8ff50;
+            background: #def0ff9b;
+        }
+    }
+}
 
 
 /* #region milano */
@@ -900,24 +939,25 @@ input[type="range"].slider::-webkit-slider-thumb:hover{
         border-top: 2px solid #b5dcff72;
         box-sizing: border-box;
 
-        & .ride, & .link{
-            display: flex;
+        & .list{
+            display: none;
             flex-direction: column;
             justify-content: flex-start;
             align-items: flex-end;
             gap: 0;
             width: 100%;
-            height: fit-content;
+            height: 100%;
             max-height: 100%;
             padding: 10px 0;
             border: 2px solid #ea724a;
             overflow-y: scroll;
             box-sizing: border-box;
+            &.show{ display: flex }
 
             & .item{
                 display: block;
                 width: 100%;
-                padding: 5px 0 5px 20px;
+                padding: 7.5px 0 7.5px 20px;
                 border: 1px dashed #00000000;
                 border-left: none;
                 border-right: none;
@@ -929,6 +969,10 @@ input[type="range"].slider::-webkit-slider-thumb:hover{
                 box-sizing: border-box;
                 &:hover{
                     border-color: #2b2b2b;
+                }
+                &:has(> .back.name):hover{
+                    background: #e5ffe4;
+
                 }
                 
                 & .name{

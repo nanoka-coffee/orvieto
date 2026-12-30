@@ -100,6 +100,7 @@ const Fonts = [
     {src:'comicsans', type:'ttf'},
     {src:'papyrus', type:'ttf'},
     {src:'cube12', type:'ttf'},
+    {src:"craft", type:"otf"}
 ];
 
 const Images = {
@@ -186,12 +187,6 @@ const Secrates = [
         }
     }
 ]
-
-//鍵。pisaで条件を達成したら Chiave.ura = true のように開ける
-let Chiave = {
-    ura: false,
-    dark: false,
-};
 
 let Links = [
     {
