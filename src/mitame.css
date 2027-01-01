@@ -1064,6 +1064,20 @@ input[type="range"].slider::-webkit-slider-thumb:hover{
 #venezia{
     content:"水の都。水路に。玄関口ではなく、このサイト内を短絡的に移動できるように？";
 }
+#venezia .back{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    
+    /* これは後ででいいです。以下仮 */
+    
+    background: #205681;
+    position: absolute;
+}
+#venezia .row{
+    justify-content: center;
+    align-items: center;
+}
 /* #endregion */
 
 

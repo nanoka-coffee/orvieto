@@ -124,7 +124,6 @@ milC.kuuF.reload = (tag = null) => {
         return;
     }
 
-    //乗り口を押したら、rideを隠してlinkにaを並べる
     linkD.innerHTML = "";
     rideD.classList.remove("show");
     linkD.classList.add("show");
